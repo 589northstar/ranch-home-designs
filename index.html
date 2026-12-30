@@ -3,198 +3,520 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sheet A-101 — Courtyard Ranch 1592 SF + FEMA Bunker</title>
+  <title>Sheet A-101 — Courtyard Ranch 1,592 SF + FEMA Bunker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'Courier New', monospace; background: #041527; color: #f0f9ff; min-height: 100vh; padding: 16px; }
-    .header { background: #061d36; border: 2px solid #38bdf8; padding: 12px 16px; margin-bottom: 16px; border-radius: 6px; }
-    .header h1 { font-size: 13px; color: #38bdf8; margin-bottom: 4px; }
-    .header p { font-size: 10px; color: #93c5fd; }
-    .controls { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .btn { background: #061d36; border: 1px solid #38bdf8; color: #38bdf8; padding: 6px 14px; cursor: pointer; border-radius: 4px; font-family: inherit; font-size: 11px; }
-    .btn:hover { background: #082747; }
-    .btn.active { background: #38bdf8; color: #041527; }
-    .canvas-wrap { background: #082747; border: 2px solid #fff; border-radius: 6px; padding: 16px; overflow: auto; }
-    svg { display: block; margin: 0 auto; }
-    .panels { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .panel { background: #061d36; border: 1px solid #1e4976; padding: 12px; border-radius: 4px; }
-    .panel h3 { font-size: 10px; color: #38bdf8; margin-bottom: 6px; text-transform: uppercase; }
-    .panel p { font-size: 9px; color: #93c5fd; line-height: 1.5; }
-    @media print { .controls, .panels { display: none; } body { background: #fff; color: #000; } .canvas-wrap { border: 1px solid #000; } }
+    :root {
+      --bg-workspace: #041527; --bg-sheet: #082747; --bg-panel: #061d36;
+      --line-heavy: #ffffff; --line-medium: #bae6fd; --line-light: #7dd3fc;
+      --line-grid: rgba(125,211,252,0.14); --line-grid-major: rgba(186,230,253,0.28);
+      --text-main: #f0f9ff; --text-muted: #93c5fd;
+      --accent-primary: #38bdf8; --accent-solar: #fbbf24; --accent-bunker: #f43f5e;
+      --accent-mep: #34d399; --accent-acoustic: #c084fc;
+      --room-hover: rgba(56,189,248,0.16); --room-selected: rgba(56,189,248,0.28);
+      --border-ui: #1e4976;
+    }
+    [data-theme="autocad"] {
+      --bg-workspace: #111317; --bg-sheet: #1a1d24; --bg-panel: #14171d;
+      --line-heavy: #f8fafc; --line-medium: #cbd5e1; --line-light: #64748b;
+      --line-grid: rgba(148,163,184,0.09); --line-grid-major: rgba(148,163,184,0.2);
+      --text-main: #f8fafc; --text-muted: #94a3b8;
+      --accent-primary: #22d3ee; --accent-solar: #f59e0b; --accent-bunker: #fb7185;
+      --accent-mep: #10b981; --accent-acoustic: #a855f7;
+      --room-hover: rgba(34,211,238,0.14); --room-selected: rgba(34,211,238,0.26);
+      --border-ui: #2d333f;
+    }
+    [data-theme="plot"] {
+      --bg-workspace: #e2e8f0; --bg-sheet: #ffffff; --bg-panel: #f8fafc;
+      --line-heavy: #0f172a; --line-medium: #334155; --line-light: #64748b;
+      --line-grid: rgba(148,163,184,0.22); --line-grid-major: rgba(100,116,139,0.35);
+      --text-main: #0f172a; --text-muted: #475569;
+      --accent-primary: #0284c7; --accent-solar: #d97706; --accent-bunker: #e11d48;
+      --accent-mep: #059669; --accent-acoustic: #7e22ce;
+      --room-hover: rgba(2,132,199,0.10); --room-selected: rgba(2,132,199,0.20);
+      --border-ui: #cbd5e1;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; background:var(--bg-workspace); color:var(--text-main); min-height:100vh; }
+    .font-cad { font-family:'JetBrains Mono',monospace; }
+    
+    header { position:sticky; top:0; z-index:40; background:var(--bg-panel); border-bottom:1px solid var(--border-ui); padding:10px 16px; }
+    .header-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; max-width:1800px; margin:0 auto; }
+    .sheet-id { display:flex; align-items:center; gap:10px; }
+    .sheet-badge { padding:4px 10px; border:2px solid var(--accent-primary); color:var(--accent-primary); border-radius:4px; font-weight:700; font-size:11px; letter-spacing:2px; }
+    .sheet-title { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1px; }
+    .sheet-sub { font-size:10px; color:var(--text-muted); }
+    .badge-stats { padding:2px 8px; border:1px solid var(--border-ui); border-radius:3px; font-size:9px; color:var(--text-muted); }
+    
+    .toolbar-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; max-width:1800px; margin:8px auto 0; padding-top:8px; border-top:1px solid var(--border-ui); }
+    .layer-toggles { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:10px; }
+    .layer-toggles label { display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border:1px solid var(--border-ui); border-radius:4px; cursor:pointer; user-select:none; }
+    .layer-dot { width:8px; height:8px; border-radius:50%; }
+    .btn { padding:5px 12px; border:1px solid var(--border-ui); background:transparent; color:var(--text-main); border-radius:4px; cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:600; transition:opacity 0.15s; }
+    .btn:hover { opacity:0.8; }
+    .btn-accent { border-color:var(--accent-primary); color:var(--accent-primary); }
+    .btn-bunker { border-color:var(--accent-bunker); color:var(--accent-bunker); }
+    .btn.active { background:var(--accent-primary); color:var(--bg-workspace); }
+    .theme-group { display:inline-flex; border:1px solid var(--border-ui); border-radius:6px; padding:2px; background:var(--bg-workspace); }
+    .zoom-controls { display:flex; align-items:center; gap:6px; font-size:11px; }
+    .zoom-label { width:40px; text-align:center; font-weight:700; }
+    
+    main { display:grid; grid-template-columns:1fr 300px; gap:12px; max-width:1800px; margin:0 auto; padding:12px; }
+    @media (max-width:1100px) { main { grid-template-columns:1fr; } }
+    
+    .cad-frame { background:var(--bg-sheet); border:2px solid var(--line-heavy); border-radius:8px; overflow:hidden; box-shadow:0 20px 40px -10px rgba(0,0,0,0.4); }
+    #cad-viewport { width:100%; height:78vh; min-height:550px; overflow:hidden; position:relative; cursor:grab; touch-action:none; }
+    #cad-viewport.panning { cursor:grabbing; }
+    #cad-stage { transform-origin:0 0; will-change:transform; }
+    #cad-svg { display:block; width:100%; height:auto; }
+    
+    .room-hit { cursor:pointer; transition:fill 0.12s; }
+    .room-hit:hover { fill:var(--room-hover) !important; }
+    .room-hit.selected { fill:var(--room-selected) !important; stroke:var(--accent-primary) !important; stroke-width:2.5px !important; }
+    
+    aside { display:flex; flex-direction:column; gap:12px; }
+    .panel { background:var(--bg-panel); border:1px solid var(--border-ui); border-radius:8px; padding:14px; }
+    .panel-header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-ui); padding-bottom:8px; margin-bottom:10px; }
+    .panel-title { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--accent-primary); }
+    .panel-hint { font-size:9px; color:var(--text-muted); }
+    
+    #inspector { font-size:11px; line-height:1.5; }
+    #inspector .tag { display:inline-block; padding:2px 8px; border:1px solid var(--accent-primary); color:var(--accent-primary); border-radius:3px; font-size:10px; font-weight:700; margin-bottom:6px; }
+    #inspector h3 { font-size:13px; font-weight:700; margin-bottom:8px; }
+    #inspector .stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; padding:8px; border:1px solid var(--border-ui); border-radius:4px; background:var(--bg-workspace); margin-bottom:10px; font-size:10px; }
+    #inspector .stats .label { font-size:8px; color:var(--text-muted); text-transform:uppercase; }
+    #inspector .stats .val { font-weight:700; }
+    #inspector .section { padding:10px; border-left:3px solid var(--accent-primary); background:var(--bg-workspace); border-radius:0 4px 4px 0; margin-bottom:8px; }
+    #inspector .section.mep { border-left-color:var(--accent-solar); }
+    #inspector .section .sec-title { font-size:9px; font-weight:700; text-transform:uppercase; margin-bottom:4px; }
+    #inspector .section p { font-size:10px; color:var(--text-muted); }
+    
+    #schedule { max-height:45vh; overflow-y:auto; }
+    #schedule button { width:100%; text-align:left; padding:6px 8px; border:none; background:transparent; color:var(--text-main); cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:10px; display:flex; justify-content:space-between; border-bottom:1px solid var(--border-ui); transition:background 0.1s; }
+    #schedule button:hover { background:var(--room-hover); }
+    #schedule button.active { background:var(--room-selected); color:var(--accent-primary); font-weight:700; }
+    
+    @media print { header, aside { display:none !important; } main { grid-template-columns:1fr; } .cad-frame { box-shadow:none; } }
   </style>
 </head>
-<body>
-  <div class="header">
-    <h1>SHEET A-101 — LAKEFRONT COURTYARD RANCH · 1,592 SF LIVING + FEMA P-320 BUNKER</h1>
-    <p>Orthographic 2D · Scale 1/4" = 1'-0" · Mecklenburg County, NC · 68' × 52' Footprint</p>
-  </div>
-  <div class="controls">
-    <button class="btn active" onclick="setTheme('cyanotype',this)">Cyanotype</button>
-    <button class="btn" onclick="setTheme('autocad',this)">AutoCAD</button>
-    <button class="btn" onclick="setTheme('plot',this)">Plot</button>
-    <button class="btn" onclick="exportSVG()">Export SVG</button>
-    <button class="btn" onclick="window.print()">Plot / PDF</button>
-  </div>
-  <div class="canvas-wrap">
-    <svg id="cad-svg" width="1100" height="750" viewBox="0 0 1100 750"></svg>
-  </div>
-  <div class="panels">
-    <div class="panel">
-      <h3>Area Summary</h3>
-      <p>Primary Suite: 288 SF<br>Spa Bath: 120 SF<br>WIC: 72 SF<br>Great Room: 432 SF<br>Kitchen: 168 SF<br>Home Theater: 196 SF<br>Flex/Game: 140 SF<br>Mudroom: 88 SF<br>Laundry: 88 SF<br><b>TOTAL LIVING: 1,592 SF</b><br>2-Car Garage: 660 SF<br>Courtyard: 456 SF<br>Bunker B1: 400 SF</p>
+<body data-theme="cyanotype">
+
+<header>
+  <div class="header-row">
+    <div class="sheet-id">
+      <div class="sheet-badge font-cad">A-101</div>
+      <div>
+        <div class="sheet-title font-cad">LAKEFRONT COURTYARD RANCH + FEMA P-320 BUNKER</div>
+        <div class="sheet-sub font-cad">ORTHOGRAPHIC 2D · SCALE 1/4" = 1'-0" · MECKLENBURG COUNTY, NC</div>
+      </div>
+      <span class="badge-stats font-cad">1,592 SF COND. | 660 SF GARAGE | 400 SF BUNKER</span>
     </div>
-    <div class="panel">
-      <h3>FEMA P-320 Bunker</h3>
-      <p>20'×20' = 400 SF<br>8' below grade<br>12" reinforced concrete<br>250 mph tornado design<br>15-lb 2x4 @ 100 mph<br>8-person capacity<br>CBRN air filtration<br>2,500 gal cistern<br>Solar + battery power<br>Hatch egress to grade</p>
-    </div>
-    <div class="panel">
-      <h3>Mecklenburg County</h3>
-      <p>Soil: Mecklenburg clay loam<br>Bedrock: 60"+ gneiss<br>Flood: Zone X (none)<br>Water table: >6 ft<br>Permit: sealed docs<br>IRC R323 compliant<br>ICC 500-2023</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <div class="theme-group font-cad">
+        <button class="btn active" onclick="setTheme('cyanotype',this)">Cyanotype</button>
+        <button class="btn" onclick="setTheme('autocad',this)">AutoCAD</button>
+        <button class="btn" onclick="setTheme('plot',this)">Plot</button>
+      </div>
+      <button class="btn btn-accent" onclick="exportSVG()">Export SVG</button>
+      <button class="btn" onclick="window.print()">Plot / PDF</button>
     </div>
   </div>
+  <div class="toolbar-row">
+    <div class="layer-toggles font-cad">
+      <span style="font-weight:700;color:var(--text-muted);margin-right:4px;">LAYERS:</span>
+      <label><input type="checkbox" id="chk-dims" checked onchange="toggleLayer('dims')"> L2: Dimensions</label>
+      <label><input type="checkbox" id="chk-bunker" checked onchange="toggleLayer('bunker')"> <span class="layer-dot" style="background:var(--accent-bunker)"></span> L3: Bunker</label>
+      <label><input type="checkbox" id="chk-mep" checked onchange="toggleLayer('mep')"> <span class="layer-dot" style="background:var(--accent-solar)"></span> L4: MEP/Solar</label>
+      <button class="btn btn-bunker" onclick="toggleBunkerFocus()">Highlight Bunker</button>
+    </div>
+    <div class="zoom-controls font-cad">
+      <span style="color:var(--text-muted);font-size:10px;">Scroll=Zoom · Drag=Pan</span>
+      <button class="btn" onclick="zoomBy(-0.15)">−</button>
+      <span class="zoom-label" id="zoom-label">100%</span>
+      <button class="btn" onclick="zoomBy(0.15)">+</button>
+      <button class="btn" onclick="resetView()">Reset</button>
+    </div>
+  </div>
+</header>
 
-  <script>
-    const S = 11;
-    const OX = 80;
-    const OY = 60;
+<main>
+  <div class="cad-frame">
+    <div id="cad-viewport">
+      <div id="cad-stage">
+        <svg id="cad-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900"></svg>
+      </div>
+    </div>
+  </div>
+  <aside>
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title font-cad">Space Inspector</span>
+        <span class="panel-hint font-cad">Click Plan</span>
+      </div>
+      <div id="inspector"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title font-cad" style="color:var(--text-muted)">Room Schedule</span>
+        <span class="font-cad" style="font-size:11px;font-weight:700;color:var(--accent-primary)">1,592 SF</span>
+      </div>
+      <div id="schedule"></div>
+    </div>
+  </aside>
+</main>
 
-    const SPACES = [
-      { id:'rm-101', code:'101', name:'PRIMARY SUITE',   dims:"16'x18'", sqft:288, x:0,  y:0,  w:16, h:18, wing:'West' },
-      { id:'rm-102', code:'102', name:'SPA BATH',        dims:"10'x12'", sqft:120, x:0,  y:18, w:10, h:12, wing:'West' },
-      { id:'rm-103', code:'103', name:'WALK-IN CLOSET',  dims:"6'x12'",  sqft:72,  x:10, y:18, w:6,  h:12, wing:'West' },
-      { id:'rm-201', code:'201', name:'GREAT ROOM',      dims:"24'x18'", sqft:432, x:16, y:0,  w:24, h:18, wing:'North' },
-      { id:'rm-202', code:'202', name:'KITCHEN',         dims:"14'x12'", sqft:168, x:40, y:0,  w:14, h:12, wing:'North' },
-      { id:'rm-301', code:'301', name:'HOME THEATER',    dims:"14'x14'", sqft:196, x:54, y:0,  w:14, h:14, wing:'East' },
-      { id:'rm-302', code:'302', name:'FLEX / GAME',     dims:"14'x10'", sqft:140, x:54, y:14, w:14, h:10, wing:'East' },
-      { id:'rm-401', code:'401', name:'2-CAR GARAGE',    dims:"30'x22'", sqft:660, x:16, y:30, w:30, h:22, wing:'South', garage:true },
-      { id:'rm-402', code:'402', name:'MUDROOM',         dims:"8'x11'",  sqft:88,  x:46, y:30, w:8,  h:11, wing:'South' },
-      { id:'rm-403', code:'403', name:'LAUNDRY',         dims:"8'x11'",  sqft:88,  x:46, y:41, w:8,  h:11, wing:'South' },
-      { id:'ext-1',  code:'EXT', name:'COURTYARD',       dims:"38'x12'", sqft:456, x:16, y:18, w:38, h:12, wing:'Center', outdoor:true },
-    ];
+<script>
+const S = 11, OX = 80, OY = 60;
 
-    let theme = 'cyanotype';
-    const T = {
-      cyanotype: { bg:'#082747', wall:'#ffffff', inner:'#bae6fd', txt:'#f0f9ff', mut:'#93c5fd', acc:'#38bdf8', bunk:'#f43f5e', sol:'#fbbf24', grid:'rgba(125,211,252,0.12)' },
-      autocad:   { bg:'#1a1d24', wall:'#f8fafc', inner:'#cbd5e1', txt:'#f8fafc', mut:'#94a3b8', acc:'#22d3ee', bunk:'#fb7185', sol:'#f59e0b', grid:'rgba(148,163,184,0.08)' },
-      plot:      { bg:'#ffffff', wall:'#0f172a', inner:'#334155', txt:'#0f172a', mut:'#475569', acc:'#0284c7', bunk:'#e11d48', sol:'#d97706', grid:'rgba(148,163,184,0.18)' }
+const SPACES = [
+  { id:'rm-101', code:'101', level:'L1', wing:'West Wing', name:'PRIMARY SUITE', dims:"16'-0\" × 18'-0\"", sqft:288, clg:"10'-0\" Flat", x:0, y:0, w:16, h:18,
+    arch:'Lakefront-facing primary bedroom. Sliding glass door to private courtyard terrace. Sitting area with lake views.',
+    mep:'Zone 1A mini-split + 60" DC fan. Motorized blackout shades. Cat6A + USB-C.' },
+  { id:'rm-102', code:'102', level:'L1', wing:'West Wing', name:'SPA BATH', dims:"10'-0\" × 12'-0\"", sqft:120, clg:"10'-0\" Flat", x:0, y:18, w:10, h:12,
+    arch:'Freestanding soaking tub, curbless walk-in shower, floating dual vanity, private WC.',
+    mep:'Radiant floor + ERV exhaust. 20A GFCI. Heated towel rails.' },
+  { id:'rm-103', code:'103', level:'L1', wing:'West Wing', name:'WALK-IN CLOSET', dims:"6'-0\" × 12'-0\"", sqft:72, clg:"10'-0\" Flat", x:10, y:18, w:6, h:12,
+    arch:'Custom wardrobe system with island dresser. Acoustic buffer between bath and bedroom.',
+    mep:'24V LED rail lighting. Dehumidifier circuit.' },
+  { id:'rm-201', code:'201', level:'L1', wing:'North Wing', name:'GREAT ROOM', dims:"24'-0\" × 18'-0\"", sqft:432, clg:"14'-0\" Vaulted", x:16, y:0, w:24, h:18,
+    arch:'14' vaulted ceiling, exposed timber trusses. 18' pocketing glass wall to courtyard. Propane hearth.',
+    mep:'Zone 2 heat pump (2.5T). 72" DC fan. Direct-vent propane hearth.' },
+  { id:'rm-202', code:'202', level:'L1', wing:'North Wing', name:'KITCHEN', dims:"14'-0\" × 12'-0\"", sqft:168, clg:"14'-0\" Vaulted", x:40, y:0, w:14, h:12,
+    arch:'Waterfall island, 36" propane range, EnergyStar refrigeration. Pass-through to courtyard.',
+    mep:'Wet wall. Make-up air damper. 240V for future induction.' },
+  { id:'rm-301', code:'301', level:'L1', wing:'East Wing', name:'HOME THEATER', dims:"14'-0\" × 14'-0\"", sqft:196, clg:"10'-0\" Acoustic", x:54, y:0, w:14, h:14,
+    arch:'STC-50 sound-isolated. Double-stud walls, acoustic door, isolated slab edge.',
+    mep:'Isolated clean-power subpanel. 19 dBA mini-split. 20A dedicated.' },
+  { id:'rm-302', code:'302', level:'L1', wing:'East Wing', name:'FLEX / GAME ROOM', dims:"14'-0\" × 10'-0\"", sqft:140, clg:"10'-0\" Flat", x:54, y:14, w:14, h:10,
+    arch:'Open flex room. Wet bar. Sliding door to side patio. Converts to guest suite.',
+    mep:'Mini-split Zone 3. 20A bar circuit. Cat6A drops.' },
+  { id:'rm-401', code:'401', level:'L1', wing:'South Wing', isGarage:true, name:'2-CAR GARAGE', dims:"30'-0\" × 22'-0\"", sqft:660, clg:"12'-0\" Clear", x:16, y:30, w:30, h:22,
+    arch:'Oversized 2-car. Bay 1: EV charging. Bay 2: Workshop + vehicle. Bunker stairwell access via mudroom.',
+    mep:'48A Tesla Wall Connector. 240V/50A lift circuit. R-24 envelope.' },
+  { id:'rm-402', code:'402', level:'L1', wing:'South Wing', name:'MUDROOM', dims:"8'-0\" × 11'-0\"", sqft:88, clg:"10'-0\" Flat", x:46, y:30, w:8, h:11,
+    arch:'Drop-zone lockers, utility sink. Direct door to bunker stairwell (steel, gasketed).',
+    mep:'240V tool outlet. 20A GFCI. Bunker access door.' },
+  { id:'rm-403', code:'403', level:'L1', wing:'South Wing', name:'LAUNDRY', dims:"8'-0\" × 11'-0\"", sqft:88, clg:"10'-0\" Flat", x:46, y:41, w:8, h:11,
+    arch:'Stacked washer/dryer, folding counter, utility sink.',
+    mep:'240V heat-pump washer. Propane dryer. Lint exhaust.' },
+  { id:'ext-1', code:'EXT', level:'L1', wing:'Center', isExterior:true, name:'COURTYARD', dims:"38'-0\" × 12'-0\"", sqft:456, clg:'Open Sky', x:16, y:18, w:38, h:12,
+    arch:'Central courtyard. Outdoor kitchen, hot tub, fire pit. Lake-facing opens. Covered portions on north and west sides.',
+    mep:'Rainwater to 2,500-gal cistern. Infrared heaters. 24V landscape lighting.' },
+];
+
+const BUNKER = [
+  { id:'b-01', code:'B-01', level:'B1', wing:'Bunker', isBunker:true, name:'FEMA P-320 SAFE ROOM', dims:"20'-0\" × 20'-0\"", sqft:400, clg:"8'-0\" Concrete",
+    arch:'12" reinforced concrete. 250 mph tornado. 15-lb 2x4 @ 100 mph. CBRN filtration. 8-person capacity. Hatch egress.',
+    mep:'Solar + battery. 2,500-gal cistern. Air filtration w/ hand-crank. Escape hatch.' },
+];
+
+let selectedId = 'rm-101';
+let bunkerFocus = false;
+let layers = { dims:true, bunker:true, mep:true };
+let view = { scale:1, x:0, y:0, dragging:false, sx:0, sy:0 };
+
+function render() {
+  const svg = document.getElementById('cad-svg');
+  svg.innerHTML = '';
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, parent) => {
+    const n = document.createElementNS(ns, tag);
+    for (const [k,v] of Object.entries(attrs)) n.setAttribute(k, v);
+    (parent || svg).appendChild(n);
+    return n;
+  };
+
+  // Defs
+  const defs = el('defs');
+  const pGrid = el('pattern', { id:'gridP', width:110, height:110, patternUnits:'userSpaceOnUse' }, defs);
+  for (let i=22; i<110; i+=22) {
+    el('line', { x1:i, y1:0, x2:i, y2:110, stroke:'var(--line-grid)', 'stroke-width':0.5 }, pGrid);
+    el('line', { x1:0, y1:i, x2:110, y2:i, stroke:'var(--line-grid)', 'stroke-width':0.5 }, pGrid);
+  }
+  el('path', { d:'M 110 0 L 0 0 0 110', fill:'none', stroke:'var(--line-grid-major)', 'stroke-width':0.8 }, pGrid);
+
+  const pHatch = el('pattern', { id:'hatch', width:6, height:6, patternTransform:'rotate(45)', patternUnits:'userSpaceOnUse' }, defs);
+  el('line', { x1:0, y1:0, x2:0, y2:6, stroke:'var(--accent-bunker)', 'stroke-width':1, 'stroke-opacity':0.5 }, pHatch);
+
+  // Sheet
+  el('rect', { width:1400, height:900, fill:'url(#gridP)' });
+  el('rect', { x:12, y:12, width:1376, height:876, fill:'none', stroke:'var(--line-heavy)', 'stroke-width':2 });
+  el('rect', { x:18, y:18, width:1364, height:864, fill:'none', stroke:'var(--line-medium)', 'stroke-width':0.8 });
+
+  // Orientation
+  const gO = el('g', { 'pointer-events':'none' });
+  el('rect', { x:250, y:26, width:600, height:18, fill:'none', stroke:'var(--accent-primary)', 'stroke-width':0.8, 'stroke-dasharray':'4,3' }, gO);
+  const tL = el('text', { x:550, y:38, 'text-anchor':'middle', fill:'var(--accent-primary)', 'font-family':'JetBrains Mono', 'font-size':9, 'font-weight':'bold' }, gO);
+  tL.textContent = '▲ LAKEFRONT / NORTH — COURTYARD OPENS TO WATER ▲';
+  el('rect', { x:250, y:860, width:600, height:18, fill:'none', stroke:'var(--accent-primary)', 'stroke-width':0.8, 'stroke-dasharray':'4,3' }, gO);
+  const tR = el('text', { x:550, y:872, 'text-anchor':'middle', fill:'var(--accent-primary)', 'font-family':'JetBrains Mono', 'font-size':9, 'font-weight':'bold' }, gO);
+  tR.textContent = '▼ ROAD / SOUTH — GARAGE & BUNKER ACCESS ▼';
+
+  // Grid lines
+  if (layers.dims) {
+    const gG = el('g', { 'pointer-events':'none' });
+    [[  'A',0],['B',16],['C',40],['D',54],['E',68]].forEach(([l,x]) => {
+      const px = OX + x*S;
+      el('line', { x1:px, y1:55, x2:px, y2:840, stroke:'var(--line-light)', 'stroke-width':0.5, 'stroke-dasharray':'8,3,2,3' }, gG);
+      el('circle', { cx:px, cy:55, r:9, fill:'var(--bg-sheet)', stroke:'var(--line-heavy)', 'stroke-width':1 }, gG);
+      const t = el('text', { x:px, y:58, 'text-anchor':'middle', fill:'var(--line-heavy)', 'font-family':'JetBrains Mono', 'font-size':9, 'font-weight':'bold' }, gG);
+      t.textContent = l;
+    });
+    [['1',0],['2',18],['3',30],['4',52]].forEach(([l,y]) => {
+      const py = OY + y*S;
+      el('line', { x1:45, y1:py, x2:1100, y2:py, stroke:'var(--line-light)', 'stroke-width':0.5, 'stroke-dasharray':'8,3,2,3' }, gG);
+      el('circle', { cx:45, cy:py, r:9, fill:'var(--bg-sheet)', stroke:'var(--line-heavy)', 'stroke-width':1 }, gG);
+      const t = el('text', { x:45, y:py+3, 'text-anchor':'middle', fill:'var(--line-heavy)', 'font-family':'JetBrains Mono', 'font-size':9, 'font-weight':'bold' }, gG);
+      t.textContent = l;
+    });
+  }
+
+  // Rooms
+  const gR = el('g');
+  SPACES.forEach(sp => {
+    const px = OX+sp.x*S, py = OY+sp.y*S, pw = sp.w*S, ph = sp.h*S;
+    let fill = 'transparent';
+    if (sp.isExterior) fill = 'rgba(125,211,252,0.04)';
+    if (sp.isGarage) fill = 'rgba(148,163,184,0.05)';
+
+    const r = el('rect', {
+      x:px, y:py, width:pw, height:ph, fill:fill,
+      stroke:'var(--line-heavy)', 'stroke-width':sp.isExterior?1.2:2.8,
+      'stroke-dasharray':sp.isExterior?'6,4':'none',
+      class:`room-hit ${sp.id===selectedId?'selected':''}`
+    }, gR);
+    r.addEventListener('click', () => selectSpace(sp.id));
+
+    if (!sp.isExterior) {
+      el('rect', { x:px+3, y:py+3, width:pw-6, height:ph-6, fill:'none', stroke:'var(--line-medium)', 'stroke-width':0.7, 'pointer-events':'none' }, gR);
+    }
+
+    // Tag
+    const cx = px+pw/2, cy = py+ph/2;
+    if (pw < 70 && ph > 200) {
+      const t = el('text', { x:cx, y:cy, 'text-anchor':'middle', fill:'var(--line-heavy)', 'font-family':'JetBrains Mono', 'font-size':7.5, 'font-weight':'bold', transform:`rotate(-90,${cx},${cy})`, 'pointer-events':'none' }, gR);
+      t.textContent = `${sp.code}·${sp.name} (${sp.sqft})`;
+    } else if (ph < 45) {
+      const t = el('text', { x:cx, y:cy+3, 'text-anchor':'middle', fill:'var(--line-heavy)', 'font-family':'JetBrains Mono', 'font-size':7, 'font-weight':'bold', 'pointer-events':'none' }, gR);
+      t.textContent = `${sp.code}·${sp.name} (${sp.sqft})`;
+    } else {
+      const t1 = el('text', { x:cx, y:cy-7, 'text-anchor':'middle', fill:'var(--line-heavy)', 'font-family':'JetBrains Mono', 'font-size':pw<100?7:8.5, 'font-weight':'bold', 'pointer-events':'none' }, gR);
+      t1.textContent = `${sp.code} · ${sp.name}`;
+      const t2 = el('text', { x:cx, y:cy+5, 'text-anchor':'middle', fill:'var(--line-medium)', 'font-family':'JetBrains Mono', 'font-size':7, 'pointer-events':'none' }, gR);
+      t2.textContent = `${sp.dims} · ${sp.sqft} SF`;
+      if (sp.clg) {
+        const t3 = el('text', { x:cx, y:cy+15, 'text-anchor':'middle', fill:'var(--accent-primary)', 'font-family':'JetBrains Mono', 'font-size':6.5, 'pointer-events':'none' }, gR);
+        t3.textContent = `CLG ${sp.clg}`;
+      }
+    }
+  });
+
+  // Doors
+  const gD = el('g', { 'pointer-events':'none' });
+  [[16,8,20],[10,18,16],[10,24,16],[40,6,18],[54,7,18],[46,35,18],[46,46,14]].forEach(([dx,dy,r]) => {
+    el('circle', { cx:OX+dx*S, cy:OY+dy*S, r:2, fill:'var(--accent-primary)' }, gD);
+    el('path', { d:`M ${OX+dx*S} ${OY+dy*S} L ${OX+dx*S+r} ${OY+dy*S} A ${r} ${r} 0 0 1 ${OX+dx*S} ${OY+dy*S+r}`, fill:'none', stroke:'var(--line-light)', 'stroke-width':0.8, 'stroke-dasharray':'2,2' }, gD);
+  });
+
+  // Dimensions
+  if (layers.dims) {
+    const gDim = el('g', { 'pointer-events':'none' });
+    const dimH = (x1,x2,y,txt) => {
+      const yy = y;
+      el('line', { x1:OX+x1*S, y1:yy, x2:OX+x2*S, y2:yy, stroke:'var(--line-medium)', 'stroke-width':0.8 }, gDim);
+      el('line', { x1:OX+x1*S, y1:yy-4, x2:OX+x1*S, y2:yy+4, stroke:'var(--line-heavy)', 'stroke-width':1.4 }, gDim);
+      el('line', { x1:OX+x2*S, y1:yy-4, x2:OX+x2*S, y2:yy+4, stroke:'var(--line-heavy)', 'stroke-width':1.4 }, gDim);
+      const t = el('text', { x:(OX+x1*S+OX+x2*S)/2, y:yy-5, 'text-anchor':'middle', fill:'var(--line-heavy)', 'font-family':'JetBrains Mono', 'font-size':8, 'font-weight':'bold' }, gDim);
+      t.textContent = txt;
     };
+    const dimV = (y1,y2,x,txt) => {
+      const xx = x;
+      el('line', { x1:xx, y1:OY+y1*S, x2:xx, y2:OY+y2*S, stroke:'var(--line-medium)', 'stroke-width':0.8 }, gDim);
+      el('line', { x1:xx-4, y1:OY+y1*S, x2:xx+4, y2:OY+y1*S, stroke:'var(--line-heavy)', 'stroke-width':1.4 }, gDim);
+      el('line', { x1:xx-4, y1:OY+y2*S, x2:xx+4, y2:OY+y2*S, stroke:'var(--line-heavy)', 'stroke-width':1.4 }, gDim);
+      const t = el('text', { x:xx-5, y:(OY+y1*S+OY+y2*S)/2, 'text-anchor':'middle', fill:'var(--line-heavy)', 'font-family':'JetBrains Mono', 'font-size':8, 'font-weight':'bold', transform:`rotate(-90,${xx-5},${(OY+y1*S+OY+y2*S)/2})` }, gDim);
+      t.textContent = txt;
+    };
+    dimH(0,16,OY-12,"16'"); dimH(16,40,OY-12,"24'"); dimH(40,54,OY-12,"14'"); dimH(54,68,OY-12,"14'");
+    dimH(0,68,OY-28,"68'-0\" OVERALL");
+    dimV(0,52,OX-12,"52'-0\" DEPTH");
+  }
 
-    function render() {
-      const svg = document.getElementById('cad-svg');
-      const c = T[theme];
-      svg.innerHTML = '';
-      const ns = 'http://www.w3.org/2000/svg';
-      const el = (tag, attrs) => { const n = document.createElementNS(ns, tag); for (const [k,v] of Object.entries(attrs)) n.setAttribute(k,v); svg.appendChild(n); return n; };
+  // Bunker
+  if (layers.bunker) {
+    const gB = el('g');
+    const bx=OX+20*S, by=OY+34*S, bw=20*S, bh=20*S;
+    el('rect', { x:bx, y:by, width:bw, height:bh, fill:bunkerFocus?'rgba(244,63,94,0.14)':'rgba(244,63,94,0.05)', stroke:'var(--accent-bunker)', 'stroke-width':bunkerFocus?2.5:1.8, 'stroke-dasharray':'10,5', 'pointer-events':'none' }, gB);
+    el('rect', { x:OX+46*S, y:OY+34*S, width:4*S, height:6*S, fill:'url(#hatch)', stroke:'var(--accent-bunker)', 'stroke-width':1.4, 'pointer-events':'none' }, gB);
+    const st = el('text', { x:OX+48*S, y:OY+37.5*S, 'text-anchor':'middle', fill:'var(--accent-bunker)', 'font-family':'JetBrains Mono', 'font-size':6.5, 'font-weight':'bold', 'pointer-events':'none' }, gB);
+    st.textContent = 'DN B1';
 
-      // Background + grid
-      el('rect', { width:1100, height:750, fill:c.bg });
-      for (let x=0; x<=1100; x+=S*2) el('line', { x1:x, y1:0, x2:x, y2:750, stroke:c.grid, 'stroke-width':0.5 });
-      for (let y=0; y<=750; y+=S*2) el('line', { x1:0, y1:y, x2:1100, y2:y, stroke:c.grid, 'stroke-width':0.5 });
+    // Bunker detail box
+    const dx=80, dy=620, ds=8;
+    el('rect', { x:dx-10, y:dy-20, width:20*ds+20, height:20*ds+36, rx:3, fill:'var(--bg-sheet)', stroke:'var(--accent-bunker)', 'stroke-width':1.4 }, gB);
+    const dt = el('text', { x:dx, y:dy-6, fill:'var(--accent-bunker)', 'font-family':'JetBrains Mono', 'font-size':8, 'font-weight':'bold' }, gB);
+    dt.textContent = "DETAIL · B1 BUNKER (20'×20' = 400 SF)";
+    el('rect', { x:dx-4, y:dy-4, width:20*ds+8, height:20*ds+8, fill:'url(#hatch)', stroke:'var(--accent-bunker)', 'stroke-width':1.8 }, gB);
+    const br = el('rect', { x:dx, y:dy, width:20*ds, height:20*ds, fill:'var(--bg-sheet)', stroke:'var(--accent-bunker)', 'stroke-width':1.4, class:`room-hit ${'b-01'===selectedId?'selected':''}` }, gB);
+    br.addEventListener('click', () => selectSpace('b-01'));
+    const bt1 = el('text', { x:dx+10*ds, y:dy+10*ds-4, 'text-anchor':'middle', fill:'var(--line-heavy)', 'font-family':'JetBrains Mono', 'font-size':7, 'font-weight':'bold', 'pointer-events':'none' }, gB);
+    bt1.textContent = 'B-01 · FEMA P-320';
+    const bt2 = el('text', { x:dx+10*ds, y:dy+10*ds+8, 'text-anchor':'middle', fill:'var(--accent-bunker)', 'font-family':'JetBrains Mono', 'font-size':6.5, 'pointer-events':'none' }, gB);
+    bt2.textContent = "20'×20' (400 SF)";
+  }
 
-      // Orientation
-      el('rect', { x:200, y:18, width:700, height:18, fill:'none', stroke:c.acc, 'stroke-width':1, 'stroke-dasharray':'4,3' });
-      const tL = el('text', { x:550, y:31, 'text-anchor':'middle', fill:c.acc, 'font-size':9, 'font-weight':'bold' });
-      tL.textContent = '▲ LAKEFRONT / NORTH — COURTYARD OPENS TO WATER ▲';
-      el('rect', { x:200, y:718, width:700, height:18, fill:'none', stroke:c.acc, 'stroke-width':1, 'stroke-dasharray':'4,3' });
-      const tR = el('text', { x:550, y:731, 'text-anchor':'middle', fill:c.acc, 'font-size':9, 'font-weight':'bold' });
-      tR.textContent = '▼ ROAD / SOUTH — GARAGE & BUNKER ACCESS ▼';
+  // MEP
+  if (layers.mep) {
+    const gM = el('g', { 'pointer-events':'none' });
+    [[0,0,16,18,'PV-A 4.2kW'],[16,0,24,18,'PV-B 6.8kW'],[54,0,14,14,'PV-C 3.4kW']].forEach(([ax,ay,aw,ah,lbl]) => {
+      el('rect', { x:OX+ax*S, y:OY+ay*S, width:aw*S, height:ah*S, fill:'none', stroke:'var(--accent-solar)', 'stroke-width':1.2, 'stroke-dasharray':'5,3' }, gM);
+      el('rect', { x:OX+ax*S+4, y:OY+ay*S+4, width:lbl.length*5+10, height:12, rx:2, fill:'#78350f', stroke:'var(--accent-solar)', 'stroke-width':0.7 }, gM);
+      const t = el('text', { x:OX+ax*S+8, y:OY+ay*S+13, fill:'#fef3c7', 'font-family':'JetBrains Mono', 'font-size':6.5, 'font-weight':'bold' }, gM);
+      t.textContent = lbl;
+    });
+    // Wet walls
+    [[0,18,10,18],[40,0,40,12],[46,30,46,41]].forEach(([x1,y1,x2,y2]) => {
+      el('line', { x1:OX+x1*S, y1:OY+y1*S, x2:OX+x2*S, y2:OY+y2*S, stroke:'var(--accent-mep)', 'stroke-width':3.5, 'stroke-linecap':'round' }, gM);
+    });
+  }
 
-      // Rooms
-      SPACES.forEach(sp => {
-        const px = OX + sp.x*S, py = OY + sp.y*S, pw = sp.w*S, ph = sp.h*S;
-        el('rect', { x:px, y:py, width:pw, height:ph, fill:sp.outdoor?'rgba(125,211,252,0.04)':sp.garage?'rgba(148,163,184,0.05)':'transparent', stroke:c.wall, 'stroke-width':sp.outdoor?1.2:2.8, 'stroke-dasharray':sp.outdoor?'6,4':'none' });
-        if (!sp.outdoor) el('rect', { x:px+3, y:py+3, width:pw-6, height:ph-6, fill:'none', stroke:c.inner, 'stroke-width':0.8 });
+  // Title block
+  const tx=1150, ty=18, tw=230, th=864;
+  const gT = el('g', { 'pointer-events':'none' });
+  el('rect', { x:tx, y:ty, width:tw, height:th, fill:'var(--bg-sheet)', stroke:'var(--line-heavy)', 'stroke-width':1.8 }, gT);
+  // North arrow
+  const ncx=tx+tw/2;
+  el('circle', { cx:ncx, cy:60, r:16, fill:'none', stroke:'var(--line-heavy)', 'stroke-width':1.2 }, gT);
+  el('polygon', { points:`${ncx},46 ${ncx+5},68 ${ncx},62 ${ncx-5},68`, fill:'var(--accent-primary)' }, gT);
+  const nt = el('text', { x:ncx, y:40, 'text-anchor':'middle', fill:'var(--line-heavy)', 'font-family':'JetBrains Mono', 'font-size':9, 'font-weight':'bold' }, gT);
+  nt.textContent = 'N (LAKE)';
+  // Scale bar
+  el('rect', { x:tx+16, y:90, width:90, height:5, fill:'var(--line-heavy)' }, gT);
+  el('rect', { x:tx+106, y:90, width:90, height:5, fill:'none', stroke:'var(--line-heavy)', 'stroke-width':1 }, gT);
+  [["0'",tx+16],["10'",tx+106],["20'",tx+196]].forEach(([l,x]) => {
+    const t = el('text', { x:x, y:106, 'text-anchor':'middle', fill:'var(--line-medium)', 'font-family':'JetBrains Mono', 'font-size':7.5 }, gT);
+    t.textContent = l;
+  });
+  // Sections
+  const secs = [
+    { y:120, title:'AREA SUMMARY', lines:['PRIMARY SUITE:    288 SF','SPA BATH:         120 SF','WALK-IN CLOSET:    72 SF','GREAT ROOM:       432 SF','KITCHEN:          168 SF','HOME THEATER:     196 SF','FLEX/GAME:        140 SF','MUDROOM:           88 SF','LAUNDRY:           88 SF','TOTAL LIVING:  1,592 SF','GARAGE:           660 SF','COURTYARD:        456 SF','BUNKER B1:        400 SF'] },
+    { y:340, title:'FEMA P-320 BUNKER', lines:["20'×20' = 400 SF","8' BELOW GRADE",'12" REINFORCED CONC.','250 MPH TORNADO','15-LB 2x4 @ 100 MPH','8 PERSONS','CBRN FILTRATION','2,500 GAL CISTERN','SOLAR + BATTERY','HATCH EGRESS'] },
+    { y:510, title:'MECKLENBURG COUNTY', lines:['SOIL: CLAY LOAM','BEDROCK: 60"+ GNEISS','FLOOD: ZONE X','WATER: >6 FT','PERMIT: SEALED DOCS','IRC R323','ICC 500-2023'] },
+  ];
+  secs.forEach(sec => {
+    el('line', { x1:tx, y1:sec.y, x2:tx+tw, y2:sec.y, stroke:'var(--line-heavy)', 'stroke-width':1.2 }, gT);
+    const st = el('text', { x:tx+10, y:sec.y+14, fill:'var(--accent-primary)', 'font-family':'JetBrains Mono', 'font-size':8.5, 'font-weight':'bold' }, gT);
+    st.textContent = sec.title;
+    sec.lines.forEach((ln,i) => {
+      const t = el('text', { x:tx+10, y:sec.y+30+i*13, fill:ln.includes('TOTAL')?'var(--line-heavy)':'var(--line-medium)', 'font-family':'JetBrains Mono', 'font-size':7.5, 'font-weight':ln.includes('TOTAL')?'bold':'normal' }, gT);
+      t.textContent = ln;
+    });
+  });
+  // Stamp
+  el('line', { x1:tx, y1:680, x2:tx+tw, y2:680, stroke:'var(--line-heavy)', 'stroke-width':1.5 }, gT);
+  [['PROJECT','LAKEFRONT COURTYARD RANCH'],['LOCATION','MECKLENBURG COUNTY, NC'],['SCALE','1/4" = 1'-0"'],['STATUS','CONCEPT / PERMIT PREP']].forEach(([k,v],i) => {
+    const yy = 700+i*36;
+    const tk = el('text', { x:tx+10, y:yy, fill:'var(--text-muted)', 'font-family':'JetBrains Mono', 'font-size':7 }, gT);
+    tk.textContent = k;
+    const tv = el('text', { x:tx+10, y:yy+12, fill:'var(--line-heavy)', 'font-family':'JetBrains Mono', 'font-size':8.5, 'font-weight':'bold' }, gT);
+    tv.textContent = v;
+    el('line', { x1:tx, y1:yy+22, x2:tx+tw, y2:yy+22, stroke:'var(--line-light)', 'stroke-width':0.6 }, gT);
+  });
+  const sn = el('text', { x:tx+tw/2, y:850, 'text-anchor':'middle', fill:'var(--accent-primary)', 'font-family':'JetBrains Mono', 'font-size':36, 'font-weight':'bold' }, gT);
+  sn.textContent = 'A-101';
+}
 
-        const cx = px+pw/2, cy = py+ph/2;
-        if (pw < 80) {
-          const t = el('text', { x:cx, y:cy, 'text-anchor':'middle', fill:c.txt, 'font-size':7, 'font-weight':'bold', transform:`rotate(-90,${cx},${cy})` });
-          t.textContent = `${sp.code}·${sp.name}`;
-        } else if (ph < 50) {
-          const t = el('text', { x:cx, y:cy+3, 'text-anchor':'middle', fill:c.txt, 'font-size':7, 'font-weight':'bold' });
-          t.textContent = `${sp.code}·${sp.name} (${sp.sqft})`;
-        } else {
-          const t1 = el('text', { x:cx, y:cy-6, 'text-anchor':'middle', fill:c.txt, 'font-size':8.5, 'font-weight':'bold' });
-          t1.textContent = `${sp.code} · ${sp.name}`;
-          const t2 = el('text', { x:cx, y:cy+6, 'text-anchor':'middle', fill:c.mut, 'font-size':7.5 });
-          t2.textContent = `${sp.dims} · ${sp.sqft} SF`;
-        }
-      });
+function selectSpace(id) {
+  selectedId = id;
+  render();
+  renderInspector();
+  renderSchedule();
+}
 
-      // Bunker overlay
-      const bx=OX+20*S, by=OY+34*S, bw=20*S, bh=20*S;
-      el('rect', { x:bx, y:by, width:bw, height:bh, fill:'rgba(244,63,94,0.06)', stroke:c.bunk, 'stroke-width':2, 'stroke-dasharray':'10,5' });
-      const bt = el('text', { x:bx+bw/2, y:by+bh/2+3, 'text-anchor':'middle', fill:c.bunk, 'font-size':9, 'font-weight':'bold' });
-      bt.textContent = 'B1 BUNKER 400 SF';
+function renderInspector() {
+  const all = [...SPACES, ...BUNKER];
+  const sp = all.find(s => s.id === selectedId) || SPACES[0];
+  const badge = sp.isBunker ? 'var(--accent-bunker)' : 'var(--accent-primary)';
+  document.getElementById('inspector').innerHTML = `
+    <div>
+      <span class="tag font-cad" style="border-color:${badge};color:${badge}">${sp.level} · ${sp.code}</span>
+      <span style="font-size:9px;color:var(--text-muted);margin-left:8px">${sp.wing}</span>
+      <h3 class="font-cad">${sp.name}</h3>
+      <div class="stats font-cad">
+        <div><div class="label">DIMS</div><div class="val">${sp.dims}</div></div>
+        <div><div class="label">AREA</div><div class="val">${sp.sqft} SF</div></div>
+        <div><div class="label">CLG</div><div class="val">${(sp.clg||'').split(' ')[0]}</div></div>
+      </div>
+      <div class="section" style="border-left-color:${badge}">
+        <div class="sec-title" style="color:${badge}">ARCHITECTURAL</div>
+        <p>${sp.arch}</p>
+      </div>
+      <div class="section mep">
+        <div class="sec-title" style="color:var(--accent-solar)">MEP & SYSTEMS</div>
+        <p>${sp.mep}</p>
+      </div>
+    </div>`;
+}
 
-      // Stair
-      el('rect', { x:OX+46*S, y:OY+34*S, width:4*S, height:6*S, fill:'rgba(244,63,94,0.15)', stroke:c.bunk, 'stroke-width':1.5 });
-      const st = el('text', { x:OX+48*S, y:OY+37.5*S, 'text-anchor':'middle', fill:c.bunk, 'font-size':6.5, 'font-weight':'bold' });
-      st.textContent = 'DN B1';
+function renderSchedule() {
+  const all = [...SPACES, ...BUNKER];
+  document.getElementById('schedule').innerHTML = all.map(sp => {
+    const active = sp.id === selectedId;
+    return `<button onclick="selectSpace('${sp.id}')" class="${active?'active':''}"><span>${sp.code} · ${sp.name}</span><span>${sp.sqft} SF</span></button>`;
+  }).join('');
+}
 
-      // Solar
-      [[0,0,16,18],[16,0,24,18],[54,0,14,14]].forEach(([ax,ay,aw,ah]) => {
-        el('rect', { x:OX+ax*S, y:OY+ay*S, width:aw*S, height:ah*S, fill:'none', stroke:c.sol, 'stroke-width':1.2, 'stroke-dasharray':'5,3' });
-      });
+function toggleLayer(name) { layers[name] = document.getElementById('chk-'+name).checked; render(); }
+function toggleBunkerFocus() {
+  bunkerFocus = !bunkerFocus;
+  if (bunkerFocus) { layers.bunker = true; document.getElementById('chk-bunker').checked = true; selectSpace('b-01'); }
+  else render();
+}
+function setTheme(t, btn) {
+  document.body.setAttribute('data-theme', t);
+  document.querySelectorAll('.theme-group .btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  render();
+}
+function applyView() {
+  document.getElementById('cad-stage').style.transform = `translate(${view.x}px,${view.y}px) scale(${view.scale})`;
+  document.getElementById('zoom-label').textContent = Math.round(view.scale*100)+'%';
+}
+function zoomBy(d) { view.scale = Math.min(2.6, Math.max(0.5, +(view.scale+d).toFixed(2))); applyView(); }
+function resetView() { view = {scale:1,x:0,y:0,dragging:false,sx:0,sy:0}; applyView(); }
 
-      // Dimensions
-      const dimH = (x1,x2,y,txt) => {
-        el('line', { x1:OX+x1*S, y1:y, x2:OX+x2*S, y2:y, stroke:c.wall, 'stroke-width':0.8 });
-        el('line', { x1:OX+x1*S-3, y1:y+3, x2:OX+x1*S+3, y2:y-3, stroke:c.wall, 'stroke-width':1.5 });
-        el('line', { x1:OX+x2*S-3, y1:y+3, x2:OX+x2*S+3, y2:y-3, stroke:c.wall, 'stroke-width':1.5 });
-        const t = el('text', { x:(OX+x1*S+OX+x2*S)/2, y:y-4, 'text-anchor':'middle', fill:c.txt, 'font-size':8, 'font-weight':'bold' });
-        t.textContent = txt;
-      };
-      const dimV = (y1,y2,x,txt) => {
-        el('line', { x1:x, y1:OY+y1*S, x2:x, y2:OY+y2*S, stroke:c.wall, 'stroke-width':0.8 });
-        el('line', { x1:x-3, y1:OY+y1*S+3, x2:x+3, y2:OY+y1*S-3, stroke:c.wall, 'stroke-width':1.5 });
-        el('line', { x1:x-3, y1:OY+y2*S+3, x2:x+3, y2:OY+y2*S-3, stroke:c.wall, 'stroke-width':1.5 });
-        const t = el('text', { x:x-5, y:(OY+y1*S+OY+y2*S)/2, 'text-anchor':'middle', fill:c.txt, 'font-size':8, 'font-weight':'bold', transform:`rotate(-90,${x-5},${(OY+y1*S+OY+y2*S)/2})` });
-        t.textContent = txt;
-      };
+function initPanZoom() {
+  const vp = document.getElementById('cad-viewport');
+  vp.addEventListener('wheel', e => { e.preventDefault(); zoomBy(e.deltaY<0?0.1:-0.1); }, {passive:false});
+  vp.addEventListener('mousedown', e => {
+    if (e.target.classList.contains('room-hit')) return;
+    view.dragging = true; view.sx = e.clientX-view.x; view.sy = e.clientY-view.y;
+    vp.classList.add('panning');
+  });
+  window.addEventListener('mousemove', e => {
+    if (!view.dragging) return;
+    view.x = e.clientX-view.sx; view.y = e.clientY-view.sy; applyView();
+  });
+  window.addEventListener('mouseup', () => { view.dragging = false; vp.classList.remove('panning'); });
+}
 
-      dimH(0,16,OY-14,"16'"); dimH(16,40,OY-14,"24'"); dimH(40,54,OY-14,"14'"); dimH(54,68,OY-14,"14'");
-      dimH(0,68,OY-30,"68'-0\" OVERALL");
-      dimV(0,52,OX-14,"52'-0\" DEPTH");
-      dimV(0,18,OX+68*S+14,"18'"); dimV(18,30,OX+68*S+14,"12'"); dimV(30,52,OX+68*S+14,"22'");
+function exportSVG() {
+  const svgEl = document.getElementById('cad-svg').cloneNode(true);
+  const styles = getComputedStyle(document.body);
+  const bg = styles.getPropertyValue('--bg-sheet').trim();
+  const bgR = document.createElementNS('http://www.w3.org/2000/svg','rect');
+  bgR.setAttribute('width','1400'); bgR.setAttribute('height','900'); bgR.setAttribute('fill',bg);
+  svgEl.insertBefore(bgR, svgEl.firstChild);
+  let raw = new XMLSerializer().serializeToString(svgEl);
+  ['--bg-sheet','--line-heavy','--line-medium','--line-light','--line-grid','--line-grid-major','--text-main','--text-muted','--accent-primary','--accent-solar','--accent-bunker','--accent-mep'].forEach(v => {
+    raw = raw.replaceAll('var('+v+')', styles.getPropertyValue(v).trim());
+  });
+  const blob = new Blob([raw], {type:'image/svg+xml'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'Sheet_A-101_Courtyard_Ranch.svg'; a.click(); URL.revokeObjectURL(a.href);
+}
 
-      // Door swings
-      [[16,8,20],[10,18,16],[10,24,16],[40,6,18],[54,7,18],[46,35,18],[46,46,16]].forEach(([dx,dy,r]) => {
-        el('circle', { cx:OX+dx*S, cy:OY+dy*S, r:2, fill:c.acc });
-        el('path', { d:`M ${OX+dx*S} ${OY+dy*S} L ${OX+dx*S+r} ${OY+dy*S} A ${r} ${r} 0 0 1 ${OX+dx*S} ${OY+dy*S+r}`, fill:'none', stroke:c.inner, 'stroke-width':0.8, 'stroke-dasharray':'2,2' });
-      });
-
-      // North arrow
-      const nx=1020, ny=60;
-      el('circle', { cx:nx, cy:ny, r:18, fill:'none', stroke:c.wall, 'stroke-width':1.2 });
-      el('polygon', { points:`${nx},${ny-16} ${nx+5},${ny+6} ${nx},${ny+2} ${nx-5},${ny+6}`, fill:c.acc });
-      const nt = el('text', { x:nx, y:ny-22, 'text-anchor':'middle', fill:c.txt, 'font-size':9, 'font-weight':'bold' });
-      nt.textContent = 'N';
-
-      // Scale bar
-      el('rect', { x:900, y:700, width:S*10, height:5, fill:c.wall });
-      el('rect', { x:900+S*10, y:700, width:S*10, height:5, fill:'none', stroke:c.wall, 'stroke-width':1 });
-      const sb = el('text', { x:900+S*10, y:718, 'text-anchor':'middle', fill:c.mut, 'font-size':7 });
-      sb.textContent = "10'";
-    }
-
-    function setTheme(t, btn) {
-      theme = t;
-      document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      render();
-    }
-
-    function exportSVG() {
-      const raw = new XMLSerializer().serializeToString(document.getElementById('cad-svg'));
-      const blob = new Blob([raw], {type:'image/svg+xml'});
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'Sheet_A-101_Courtyard_Ranch_1592SF.svg';
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }
-
-    render();
-  </script>
+document.addEventListener('DOMContentLoaded', () => { initPanZoom(); render(); renderInspector(); renderSchedule(); });
+</script>
 </body>
 </html>
