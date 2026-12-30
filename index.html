@@ -3,923 +3,382 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sheet A-101 — Lakefront Courtyard Ranch & FEMA Bunker (2D CAD)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>Sheet A-101 — Lakefront Courtyard Ranch + FEMA Bunker</title>
   <style>
-    :root, [data-theme="cyanotype"] {
-      --bg-workspace: #041527;
-      --bg-sheet: #082747;
-      --bg-panel: #061d36;
-      --line-heavy: #ffffff;
-      --line-medium: #bae6fd;
-      --line-light: #7dd3fc;
-      --line-grid: rgba(125, 211, 252, 0.14);
-      --line-grid-major: rgba(186, 230, 253, 0.28);
-      --wall-hatch: rgba(255, 255, 255, 0.28);
-      --text-main: #f0f9ff;
-      --text-muted: #93c5fd;
-      --accent-primary: #38bdf8;
-      --accent-solar: #fbbf24;
-      --accent-bunker: #f43f5e;
-      --accent-mep: #34d399;
-      --accent-acoustic: #c084fc;
-      --room-hover: rgba(56, 189, 248, 0.16);
-      --room-selected: rgba(56, 189, 248, 0.28);
-      --border-ui: #1e4976;
-    }
-
-    [data-theme="autocad"] {
-      --bg-workspace: #111317;
-      --bg-sheet: #1a1d24;
-      --bg-panel: #14171d;
-      --line-heavy: #f8fafc;
-      --line-medium: #cbd5e1;
-      --line-light: #64748b;
-      --line-grid: rgba(148, 163, 184, 0.09);
-      --line-grid-major: rgba(148, 163, 184, 0.2);
-      --wall-hatch: rgba(226, 232, 240, 0.24);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent-primary: #22d3ee;
-      --accent-solar: #f59e0b;
-      --accent-bunker: #fb7185;
-      --accent-mep: #10b981;
-      --accent-acoustic: #a855f7;
-      --room-hover: rgba(34, 211, 238, 0.14);
-      --room-selected: rgba(34, 211, 238, 0.26);
-      --border-ui: #2d333f;
-    }
-
-    [data-theme="plot"] {
-      --bg-workspace: #e2e8f0;
-      --bg-sheet: #ffffff;
-      --bg-panel: #f8fafc;
-      --line-heavy: #0f172a;
-      --line-medium: #334155;
-      --line-light: #64748b;
-      --line-grid: rgba(148, 163, 184, 0.22);
-      --line-grid-major: rgba(100, 116, 139, 0.35);
-      --wall-hatch: rgba(15, 23, 42, 0.22);
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --accent-primary: #0284c7;
-      --accent-solar: #d97706;
-      --accent-bunker: #e11d48;
-      --accent-mep: #059669;
-      --accent-acoustic: #7e22ce;
-      --room-hover: rgba(2, 132, 199, 0.10);
-      --room-selected: rgba(2, 132, 199, 0.20);
-      --border-ui: #cbd5e1;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: var(--bg-workspace);
-      color: var(--text-main);
-      overflow-x: hidden;
+      font-family: 'Courier New', monospace;
+      background: #041527;
+      color: #f0f9ff;
+      min-height: 100vh;
+      padding: 20px;
     }
-
-    .font-cad {
-      font-family: 'JetBrains Mono', monospace;
+    .header {
+      background: #061d36;
+      border: 2px solid #38bdf8;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 8px;
     }
-
-    .cad-sheet-frame {
-      background-color: var(--bg-sheet);
-      border: 2px solid var(--line-heavy);
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+    .header h1 {
+      font-size: 14px;
+      color: #38bdf8;
+      margin-bottom: 5px;
     }
-
-    .room-hitbox {
+    .header p {
+      font-size: 11px;
+      color: #93c5fd;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: #061d36;
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      padding: 8px 16px;
       cursor: pointer;
-      transition: fill 0.12s ease;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12px;
     }
-    .room-hitbox:hover {
-      fill: var(--room-hover) !important;
+    .btn:hover { background: #082747; }
+    .btn.active { background: #38bdf8; color: #041527; }
+    .canvas-container {
+      background: #082747;
+      border: 2px solid #fff;
+      border-radius: 8px;
+      padding: 20px;
+      overflow: auto;
     }
-    .room-hitbox.is-selected {
-      fill: var(--room-selected) !important;
-      stroke: var(--accent-primary) !important;
-      stroke-width: 2.2px !important;
+    svg {
+      display: block;
+      margin: 0 auto;
+      background: #082747;
     }
-
-    #cad-viewport {
-      cursor: grab;
-      touch-action: none;
+    .legend {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
     }
-    #cad-viewport.is-panning {
-      cursor: grabbing;
+    .legend-item {
+      background: #061d36;
+      border: 1px solid #1e4976;
+      padding: 12px;
+      border-radius: 4px;
     }
-
+    .legend-item h3 {
+      font-size: 11px;
+      color: #38bdf8;
+      margin-bottom: 8px;
+    }
+    .legend-item p {
+      font-size: 10px;
+      color: #93c5fd;
+      line-height: 1.4;
+    }
     @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; }
-      .cad-sheet-frame { box-shadow: none !important; width: 100% !important; }
+      .controls, .legend { display: none; }
+      body { background: #fff; color: #000; }
+      .canvas-container { border: 1px solid #000; }
     }
   </style>
 </head>
-<body data-theme="cyanotype" class="min-h-screen flex flex-col">
+<body>
+  <div class="header">
+    <h1>SHEET A-101 — LAKEFRONT COURTYARD RANCH + FEMA P-320 BUNKER</h1>
+    <p>Orthographic 2D Construction Drawing · Scale: 1/4" = 1'-0" · Mecklenburg County, NC</p>
+  </div>
 
-  <!-- TOP TOOLBAR -->
-  <header class="no-print sticky top-0 z-40 border-b px-3 sm:px-5 py-2.5 backdrop-blur-md" style="background-color: var(--bg-panel); border-color: var(--border-ui);">
-    <div class="max-w-[1800px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-3">
-        <div class="px-2.5 py-1 rounded font-cad text-xs font-bold tracking-widest border-2" style="border-color: var(--accent-primary); color: var(--accent-primary);">
-          A-101
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-xs sm:text-sm font-bold tracking-wide uppercase font-cad">LAKEFRONT COURTYARD RANCH + FEMA P-320 BUNKER</h1>
-            <span class="hidden md:inline-block px-2 py-0.5 text-[10px] font-cad rounded border" style="border-color: var(--border-ui); color: var(--text-muted);">
-              2,272 SF COND. | 768 SF GARAGE | 400 SF BUNKER
-            </span>
-          </div>
-          <p class="text-[11px] font-cad" style="color: var(--text-muted);">
-            ORTHOGRAPHIC 2D CONSTRUCTION DRAWING · SCALE: 1/4" = 1'-0" · MECKLENBURG COUNTY, NC
-          </p>
-        </div>
-      </div>
+  <div class="controls">
+    <button class="btn active" onclick="setTheme('cyanotype')">Cyanotype</button>
+    <button class="btn" onclick="setTheme('autocad')">AutoCAD Dark</button>
+    <button class="btn" onclick="setTheme('plot')">Black on White</button>
+    <button class="btn" onclick="exportSVG()">Export SVG</button>
+    <button class="btn" onclick="window.print()">Plot / PDF</button>
+  </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="inline-flex rounded-md p-0.5 border font-cad text-[11px]" style="border-color: var(--border-ui); background-color: var(--bg-workspace);">
-          <button onclick="setTheme('cyanotype')" data-theme-btn="cyanotype" class="px-2.5 py-1 rounded transition font-semibold">Cyanotype</button>
-          <button onclick="setTheme('autocad')" data-theme-btn="autocad" class="px-2.5 py-1 rounded transition font-semibold">AutoCAD</button>
-          <button onclick="setTheme('plot')" data-theme-btn="plot" class="px-2.5 py-1 rounded transition font-semibold">Plot</button>
-        </div>
+  <div class="canvas-container">
+    <svg id="cad-svg" width="1200" height="800" viewBox="0 0 1200 800"></svg>
+  </div>
 
-        <button onclick="exportSVG()" class="px-3 py-1.5 rounded-md font-cad text-xs font-semibold border transition hover:opacity-85" style="border-color: var(--accent-primary); color: var(--accent-primary);">
-          Export SVG
-        </button>
-
-        <button onclick="window.print()" class="px-3 py-1.5 rounded-md font-cad text-xs font-semibold border transition hover:opacity-85" style="border-color: var(--border-ui);">
-          Plot / PDF
-        </button>
-      </div>
+  <div class="legend">
+    <div class="legend-item">
+      <h3>AREA SUMMARY</h3>
+      <p>West Wing (Master): 640 SF<br>
+         North Wing (Living): 800 SF<br>
+         East Wing (Leisure): 640 SF<br>
+         Total Conditioned: 2,272 SF<br>
+         3-Car Garage: 768 SF<br>
+         Courtyard: 800 SF<br>
+         Bunker (B1): 400 SF</p>
     </div>
-
-    <div class="max-w-[1800px] mx-auto mt-2 pt-2 border-t flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-ui);">
-      <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-cad">
-        <span class="uppercase font-bold mr-1" style="color: var(--text-muted);">Layers:</span>
-
-        <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded border cursor-pointer select-none" style="border-color: var(--border-ui);">
-          <input type="checkbox" id="chk-dims" checked onchange="toggleLayer('dims')" class="accent-sky-400">
-          <span>L2: Dimensions</span>
-        </label>
-
-        <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded border cursor-pointer select-none" style="border-color: var(--border-ui);">
-          <input type="checkbox" id="chk-bunker" checked onchange="toggleLayer('bunker')" class="accent-rose-500">
-          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-          <span>L3: Bunker</span>
-        </label>
-
-        <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded border cursor-pointer select-none" style="border-color: var(--border-ui);">
-          <input type="checkbox" id="chk-mep" checked onchange="toggleLayer('mep')" class="accent-amber-400">
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span>L4: MEP/Solar</span>
-        </label>
-
-        <button id="btn-bunker-focus" onclick="toggleBunkerFocus()" class="ml-1 px-2.5 py-1 rounded font-bold border transition" style="border-color: var(--accent-bunker); color: var(--accent-bunker);">
-          Highlight Bunker
-        </button>
-      </div>
-
-      <div class="flex items-center gap-1.5 font-cad text-xs">
-        <span class="hidden sm:inline text-[11px]" style="color: var(--text-muted);">Scroll = Zoom · Drag = Pan</span>
-        <button onclick="zoomBy(-0.15)" class="px-2.5 py-1 rounded border hover:opacity-80" style="border-color: var(--border-ui);">-</button>
-        <span id="zoom-label" class="w-12 text-center font-bold">100%</span>
-        <button onclick="zoomBy(0.15)" class="px-2.5 py-1 rounded border hover:opacity-80" style="border-color: var(--border-ui);">+</button>
-        <button onclick="resetView()" class="px-2.5 py-1 rounded border hover:opacity-80" style="border-color: var(--border-ui);">Reset</button>
-      </div>
+    <div class="legend-item">
+      <h3>FEMA P-320 BUNKER</h3>
+      <p>Size: 20'×20' = 400 SF<br>
+         Depth: 8' below grade<br>
+         Walls: 12" reinforced concrete<br>
+         Design: 250 mph tornado<br>
+         Missile: 15-lb 2x4 @ 100 mph<br>
+         Capacity: 8 persons<br>
+         Air: CBRN filtration<br>
+         Water: 2,500 gal cistern</p>
     </div>
-  </header>
-
-  <!-- MAIN WORKSPACE -->
-  <main class="flex-1 max-w-[1800px] w-full mx-auto p-2.5 sm:p-4 grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-
-    <div class="xl:col-span-9 cad-sheet-frame rounded overflow-hidden">
-      <div id="cad-viewport" class="w-full overflow-hidden relative select-none" style="height: 82vh; min-height: 620px;">
-        <div id="cad-transform-stage" style="transform-origin: 0 0; will-change: transform;">
-          <svg id="cad-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 1060" class="w-full h-auto block"></svg>
-        </div>
-      </div>
+    <div class="legend-item">
+      <h3>MECKLENBURG COUNTY</h3>
+      <p>Soil: Mecklenburg series clay loam<br>
+         Bedrock: 60"+ deep (gneiss)<br>
+         Flood: None (FEMA Zone X)<br>
+         Water table: >6 ft deep<br>
+         Permit: Sealed docs required<br>
+         IRC R323 compliant</p>
     </div>
-
-    <aside class="xl:col-span-3 space-y-3.5">
-      <div class="rounded border p-3.5" style="background-color: var(--bg-panel); border-color: var(--border-ui);">
-        <div class="flex items-center justify-between border-b pb-2 mb-2.5" style="border-color: var(--border-ui);">
-          <span class="font-cad text-xs font-bold uppercase tracking-wider" style="color: var(--accent-primary);">Space Inspector</span>
-          <span class="font-cad text-[10px]" style="color: var(--text-muted);">Click Plan</span>
-        </div>
-        <div id="inspector-body"></div>
-      </div>
-
-      <div class="rounded border p-3.5" style="background-color: var(--bg-panel); border-color: var(--border-ui);">
-        <div class="flex items-center justify-between mb-2">
-          <span class="font-cad text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Room Schedule</span>
-          <span class="font-cad text-[11px] font-bold" style="color: var(--accent-primary);">2,272 SF</span>
-        </div>
-        <div id="schedule-list" class="max-h-[46vh] overflow-y-auto divide-y font-cad text-[11px]" style="border-color: var(--border-ui);"></div>
-      </div>
-    </aside>
-  </main>
+  </div>
 
   <script>
     const S = 12; // 12 px = 1'-0"
-    const OX = 96;
-    const OY = 108;
+    const OX = 100;
+    const OY = 80;
 
     const SPACES = [
-      // West Wing - Master Suite
-      { id: 'rm-101', code: '101', level: 'L1', wing: 'West Wing', name: 'PRIMARY SUITE', dims: "16'-0\" × 18'-0\"", sqft: 288, clg: "10'-0\" Flat",
-        x: 0, y: 0, w: 16, h: 18,
-        arch: 'Lakefront-facing primary bedroom with sliding glass door to private courtyard terrace. Vaulted ceiling option.',
-        mep: 'Zone 1A mini-split + 60" DC ceiling fan. Motorized blackout shades. Cat6A + USB-C outlets.' },
-      
-      { id: 'rm-102', code: '102', level: 'L1', wing: 'West Wing', name: 'SPA MASTER BATH', dims: "10'-0\" × 12'-0\"", sqft: 120, clg: "10'-0\" Flat",
-        x: 0, y: 18, w: 10, h: 12,
-        arch: 'Freestanding soaking tub, curbless walk-in shower with rain head, floating dual vanity, private WC.',
-        mep: 'Radiant floor heat + ERV exhaust. 20A GFCI circuits. Heated towel rails.' },
-      
-      { id: 'rm-103', code: '103', level: 'L1', wing: 'West Wing', name: 'WALK-IN CLOSET', dims: "6'-0\" × 12'-0\"", sqft: 72, clg: "10'-0\" Flat",
-        x: 10, y: 18, w: 6, h: 12,
-        arch: 'Custom wardrobe system with island dresser. Acoustic buffer between bath and office.',
-        mep: '24V LED rail lighting. Dehumidifier circuit.' },
-      
-      { id: 'rm-104', code: '104', level: 'L1', wing: 'West Wing', name: 'HOME OFFICE', dims: "16'-0\" × 10'-0\"", sqft: 160, clg: "10'-0\" Flat",
-        x: 0, y: 30, w: 16, h: 10,
-        arch: 'Dedicated office with lake views. Sound-isolated from garage side. Pocket door to master suite.',
-        mep: 'Dedicated 20A circuit + UPS backup. Cat6A patch panel. Starlink direct feed.' },
-
-      // North Wing - Open Concept
-      { id: 'rm-201', code: '201', level: 'L1', wing: 'North Wing', name: 'GREAT ROOM', dims: "24'-0\" × 20'-0\"", sqft: 480, clg: "14'-0\" Vaulted",
-        x: 16, y: 0, w: 24, h: 20,
-        arch: '14' vaulted ceiling with exposed timber trusses. 18' pocketing glass wall to courtyard. Direct-vent propane hearth.',
-        mep: 'Zone 2 heat pump (2.5T). 72" DC fan. Propane hearth with standing pilot.' },
-      
-      { id: 'rm-202', code: '202', level: 'L1', wing: 'North Wing', name: "CHEF'S KITCHEN", dims: "16'-0\" × 12'-0\"", sqft: 192, clg: "14'-0\" Vaulted",
-        x: 40, y: 0, w: 16, h: 12,
-        arch: '10' waterfall island, 36" propane range, built-in EnergyStar refrigeration. Pass-through to courtyard.',
-        mep: 'Plumbing wet wall. Interlocked make-up air damper. 240V outlet for future induction.' },
-      
-      { id: 'rm-203', code: '203', level: 'L1', wing: 'North Wing', name: 'DINING', dims: "16'-0\" × 8'-0\"", sqft: 128, clg: "14'-0\" Vaulted",
-        x: 40, y: 12, w: 16, h: 8,
-        arch: 'Formal dining adjacent to kitchen. Sliding door to covered patio for indoor-outdoor flow.',
-        mep: 'Pendant light circuit. 20A GFCI for hot tub/catering.' },
-
-      // East Wing - Leisure
-      { id: 'rm-301', code: '301', level: 'L1', wing: 'East Wing', name: 'HOME THEATER', dims: "16'-0\" × 14'-0\"", sqft: 224, clg: "10'-0\" Acoustic",
-        x: 56, y: 0, w: 16, h: 14,
-        arch: 'STC-50 sound-isolated theater. Double-stud walls, acoustic door, isolated slab edge.',
-        mep: 'Isolated clean-power subpanel. 19 dBA mini-split. 20A dedicated circuit.' },
-      
-      { id: 'rm-302', code: '302', level: 'L1', wing: 'East Wing', name: 'GAME ROOM', dims: "16'-0\" × 12'-0\"", sqft: 192, clg: "10'-0\" Flat",
-        x: 56, y: 14, w: 16, h: 12,
-        arch: 'Open game room with wet bar. Sliding door to side patio.',
-        mep: 'Mini-split Zone 3. 20A bar circuit. Cat6A drops.' },
-      
-      { id: 'rm-303', code: '303', level: 'L1', wing: 'East Wing', name: 'FITNESS CENTER', dims: "16'-0\" × 14'-0\"", sqft: 224, clg: "10'-0\" Flat",
-        x: 56, y: 26, w: 16, h: 14,
-        arch: 'Gym with rubber flooring, mirror wall, and direct exterior door for equipment storage.',
-        mep: 'Mini-split Zone 4. 20A circuits. Exhaust fan for humidity control.' },
-
-      // South Wing - Garage + Service
-      { id: 'rm-401', code: '401', level: 'L1', wing: 'South Wing', isGarage: true, name: '3-CAR GARAGE', dims: "32'-0\" × 24'-0\"", sqft: 768, clg: "12'-0\" Clear",
-        x: 16, y: 40, w: 32, h: 24,
-        arch: 'Oversized 3-car garage. Bay 1: EV charging. Bay 2: Workshop. Bay 3: Vehicle storage. Bunker access via mudroom.',
-        mep: '48A Tesla Wall Connector. 240V/50A lift circuit. R-24 insulated envelope. Bunker stairwell access.' },
-      
-      { id: 'rm-402', code: '402', level: 'L1', wing: 'South Wing', name: 'MUDROOM', dims: "8'-0\" × 12'-0\"", sqft: 96, clg: "10'-0\" Flat",
-        x: 48, y: 40, w: 8, h: 12,
-        arch: 'Drop-zone with built-in lockers, utility sink, and direct door to bunker stairwell.',
-        mep: '240V outlet for tools. 20A GFCI. Bunker access door (steel, gasketed).' },
-      
-      { id: 'rm-403', code: '403', level: 'L1', wing: 'South Wing', name: 'LAUNDRY', dims: "8'-0\" × 12'-0\"", sqft: 96, clg: "10'-0\" Flat",
-        x: 48, y: 52, w: 8, h: 12,
-        arch: 'Stacked washer/dryer with folding counter and utility sink.',
-        mep: '240V heat-pump washer. Propane dryer. Lint exhaust to exterior.' },
-
-      // Courtyard
-      { id: 'ext-1', code: 'EXT-1', level: 'L1', wing: 'Center', isExterior: true, name: 'COURTYARD', dims: "40'-0\" × 20'-0\"", sqft: 800, clg: "Open Sky",
-        x: 16, y: 20, w: 40, h: 20,
-        arch: 'Central courtyard with outdoor kitchen, hot tub, fire pit, and dining pavilion. Lake-facing opens.',
-        mep: 'Rainwater catchment to 2,500-gal cistern. Infrared heaters. 24V landscape lighting.' },
+      { id: 'rm-101', code: '101', name: 'PRIMARY SUITE', dims: "16'x18'", sqft: 288, x: 0, y: 0, w: 16, h: 18 },
+      { id: 'rm-102', code: '102', name: 'SPA BATH', dims: "10'x12'", sqft: 120, x: 0, y: 18, w: 10, h: 12 },
+      { id: 'rm-103', code: '103', name: 'WALK-IN CLOSET', dims: "6'x12'", sqft: 72, x: 10, y: 18, w: 6, h: 12 },
+      { id: 'rm-104', code: '104', name: 'HOME OFFICE', dims: "16'x10'", sqft: 160, x: 0, y: 30, w: 16, h: 10 },
+      { id: 'rm-201', code: '201', name: 'GREAT ROOM', dims: "24'x20'", sqft: 480, x: 16, y: 0, w: 24, h: 20 },
+      { id: 'rm-202', code: '202', name: "CHEF'S KITCHEN", dims: "16'x12'", sqft: 192, x: 40, y: 0, w: 16, h: 12 },
+      { id: 'rm-203', code: '203', name: 'DINING', dims: "16'x8'", sqft: 128, x: 40, y: 12, w: 16, h: 8 },
+      { id: 'rm-301', code: '301', name: 'HOME THEATER', dims: "16'x14'", sqft: 224, x: 56, y: 0, w: 16, h: 14 },
+      { id: 'rm-302', code: '302', name: 'GAME ROOM', dims: "16'x12'", sqft: 192, x: 56, y: 14, w: 16, h: 12 },
+      { id: 'rm-303', code: '303', name: 'FITNESS CENTER', dims: "16'x14'", sqft: 224, x: 56, y: 26, w: 16, h: 14 },
+      { id: 'rm-401', code: '401', name: '3-CAR GARAGE', dims: "32'x24'", sqft: 768, x: 16, y: 40, w: 32, h: 24 },
+      { id: 'rm-402', code: '402', name: 'MUDROOM', dims: "8'x12'", sqft: 96, x: 48, y: 40, w: 8, h: 12 },
+      { id: 'rm-403', code: '403', name: 'LAUNDRY', dims: "8'x12'", sqft: 96, x: 48, y: 52, w: 8, h: 12 },
+      { id: 'ext-1', code: 'EXT-1', name: 'COURTYARD', dims: "40'x20'", sqft: 800, x: 16, y: 20, w: 40, h: 20, outdoor: true },
     ];
 
-    const BUNKER_SPACES = [
-      { id: 'b-01', code: 'B-01', level: 'B1', wing: 'Bunker', isBunker: true,
-        name: 'FEMA P-320 SAFE ROOM', dims: "20'-0\" × 20'-0\"", sqft: 400, clg: "8'-0\" Concrete",
-        bx: 0, by: 0, bw: 20, bh: 20,
-        arch: '12" reinforced concrete walls. 250 mph tornado design. 15-lb 2x4 missile impact @ 100 mph. CBRN filtration. 8-person capacity (hurricane: 7 sqft/person).',
-        mep: 'Independent solar + battery. 2,500-gal cistern. Escape hatch to grade. Air filtration with hand-crank backup.' },
-    ];
+    let currentTheme = 'cyanotype';
 
-    let selectedId = 'rm-101';
-    let bunkerFocus = false;
-    const layers = { dims: true, bunker: true, mep: true };
-    let viewState = { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0 };
+    const themes = {
+      cyanotype: {
+        bg: '#082747',
+        wall: '#ffffff',
+        wallInner: '#bae6fd',
+        text: '#f0f9ff',
+        textMuted: '#93c5fd',
+        accent: '#38bdf8',
+        bunker: '#f43f5e',
+        solar: '#fbbf24',
+      },
+      autocad: {
+        bg: '#1a1d24',
+        wall: '#f8fafc',
+        wallInner: '#cbd5e1',
+        text: '#f8fafc',
+        textMuted: '#94a3b8',
+        accent: '#22d3ee',
+        bunker: '#fb7185',
+        solar: '#f59e0b',
+      },
+      plot: {
+        bg: '#ffffff',
+        wall: '#0f172a',
+        wallInner: '#334155',
+        text: '#0f172a',
+        textMuted: '#475569',
+        accent: '#0284c7',
+        bunker: '#e11d48',
+        solar: '#d97706',
+      }
+    };
 
-    function renderCAD() {
+    function render() {
       const svg = document.getElementById('cad-svg');
+      const theme = themes[currentTheme];
       svg.innerHTML = '';
-      const ns = 'http://www.w3.org/2000/svg';
-      const el = (tag, attrs = {}, parent = svg) => {
-        const n = document.createElementNS(ns, tag);
-        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-        parent.appendChild(n);
-        return n;
-      };
 
-      // DEFS
-      const defs = el('defs');
-      const pGrid = el('pattern', { id: 'cadGridPattern', width: 120, height: 120, patternUnits: 'userSpaceOnUse' }, defs);
-      for (let i = 24; i < 120; i += 24) {
-        el('line', { x1: i, y1: 0, x2: i, y2: 120, stroke: 'var(--line-grid)', 'stroke-width': '0.6' }, pGrid);
-        el('line', { x1: 0, y1: i, x2: 120, y2: i, stroke: 'var(--line-grid)', 'stroke-width': '0.6' }, pGrid);
+      // Background
+      const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bgRect.setAttribute('width', '1200');
+      bgRect.setAttribute('height', '800');
+      bgRect.setAttribute('fill', theme.bg);
+      svg.appendChild(bgRect);
+
+      // Grid
+      const gridGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      for (let x = 0; x <= 1200; x += 24) {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x); line.setAttribute('y1', 0);
+        line.setAttribute('x2', x); line.setAttribute('y2', 800);
+        line.setAttribute('stroke', theme.wall);
+        line.setAttribute('stroke-opacity', '0.1');
+        line.setAttribute('stroke-width', '0.5');
+        gridGroup.appendChild(line);
       }
-      el('path', { d: 'M 120 0 L 0 0 0 120', fill: 'none', stroke: 'var(--line-grid-major)', 'stroke-width': '1' }, pGrid);
-
-      const pWall = el('pattern', { id: 'wallHatch', width: 6, height: 6, patternTransform: 'rotate(45 0 0)', patternUnits: 'userSpaceOnUse' }, defs);
-      el('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: 'var(--wall-hatch)', 'stroke-width': '1.2' }, pWall);
-
-      const pConc = el('pattern', { id: 'concreteHatch', width: 8, height: 8, patternTransform: 'rotate(45 0 0)', patternUnits: 'userSpaceOnUse' }, defs);
-      el('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: 'var(--accent-bunker)', 'stroke-width': '1.2', 'stroke-opacity': '0.55' }, pConc);
-      el('line', { x1: 0, y1: 0, x2: 8, y2: 0, stroke: 'var(--accent-bunker)', 'stroke-width': '0.7', 'stroke-opacity': '0.35' }, pConc);
-
-      const pSolar = el('pattern', { id: 'solarHatch', width: 18, height: 11, patternUnits: 'userSpaceOnUse' }, defs);
-      el('rect', { x: 1, y: 1, width: 16, height: 9, fill: 'rgba(251, 191, 36, 0.14)', stroke: 'var(--accent-solar)', 'stroke-width': '0.75' }, pSolar);
-
-      // SHEET BORDER
-      el('rect', { x: 0, y: 0, width: 1560, height: 1060, fill: 'url(#cadGridPattern)' });
-      el('rect', { x: 16, y: 16, width: 1528, height: 1028, fill: 'none', stroke: 'var(--line-heavy)', 'stroke-width': '2.5' });
-      el('rect', { x: 22, y: 22, width: 1516, height: 1016, fill: 'none', stroke: 'var(--line-medium)', 'stroke-width': '1' });
-
-      // ORIENTATION
-      const gSite = el('g', { 'pointer-events': 'none' });
-      el('rect', { x: 280, y: 30, width: 720, height: 22, fill: 'none', stroke: 'var(--accent-primary)', 'stroke-width': '1', 'stroke-dasharray': '4,3' }, gSite);
-      const tLake = el('text', { x: 640, y: 44, 'text-anchor': 'middle', fill: 'var(--accent-primary)', 'font-family': 'JetBrains Mono', 'font-size': '10', 'font-weight': 'bold' }, gSite);
-      tLake.textContent = '▲ LAKEFRONT / NORTH — COURTYARD OPENS TO WATER ▲';
-
-      el('rect', { x: 260, y: 985, width: 760, height: 22, fill: 'none', stroke: 'var(--accent-primary)', 'stroke-width': '1', 'stroke-dasharray': '4,3' }, gSite);
-      const tRoad = el('text', { x: 640, y: 999, 'text-anchor': 'middle', fill: 'var(--accent-primary)', 'font-family': 'JetBrains Mono', 'font-size': '10', 'font-weight': 'bold' }, gSite);
-      tRoad.textContent = '▼ ROAD / SOUTH — 3-CAR GARAGE & BUNKER ACCESS ▼';
-
-      // GRID LINES
-      if (layers.dims) {
-        const gGrid = el('g', { 'pointer-events': 'none' });
-        const xCols = [
-          { label: 'A', x: 0 }, { label: 'B', x: 16 }, { label: 'C', x: 40 },
-          { label: 'D', x: 56 }, { label: 'E', x: 72 }
-        ];
-        xCols.forEach(c => {
-          const px = OX + c.x * S;
-          el('line', { x1: px, y1: 68, x2: px, y2: 960, stroke: 'var(--line-light)', 'stroke-width': '0.65', 'stroke-dasharray': '10,4,2,4' }, gGrid);
-          el('circle', { cx: px, cy: 68, r: 11, fill: 'var(--bg-sheet)', stroke: 'var(--line-heavy)', 'stroke-width': '1.2' }, gGrid);
-          const tx = el('text', { x: px, y: 72, 'text-anchor': 'middle', fill: 'var(--line-heavy)', 'font-family': 'JetBrains Mono', 'font-size': '10', 'font-weight': 'bold' }, gGrid);
-          tx.textContent = c.label;
-        });
-
-        const yRows = [
-          { label: '1', y: 0 }, { label: '2', y: 20 }, { label: '3', y: 40 }, { label: '4', y: 64 }
-        ];
-        yRows.forEach(r => {
-          const py = OY + r.y * S;
-          el('line', { x1: 52, y1: py, x2: 1235, y2: py, stroke: 'var(--line-light)', 'stroke-width': '0.65', 'stroke-dasharray': '10,4,2,4' }, gGrid);
-          el('circle', { cx: 52, cy: py, r: 11, fill: 'var(--bg-sheet)', stroke: 'var(--line-heavy)', 'stroke-width': '1.2' }, gGrid);
-          const ty = el('text', { x: 52, y: py + 3.5, 'text-anchor': 'middle', fill: 'var(--line-heavy)', 'font-family': 'JetBrains Mono', 'font-size': '10', 'font-weight': 'bold' }, gGrid);
-          ty.textContent = r.label;
-        });
+      for (let y = 0; y <= 800; y += 24) {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', 0); line.setAttribute('y1', y);
+        line.setAttribute('x2', 1200); line.setAttribute('y2', y);
+        line.setAttribute('stroke', theme.wall);
+        line.setAttribute('stroke-opacity', '0.1');
+        line.setAttribute('stroke-width', '0.5');
+        gridGroup.appendChild(line);
       }
+      svg.appendChild(gridGroup);
 
-      // ROOMS
-      const gRooms = el('g', { id: 'cad-rooms-layer' });
+      // Orientation labels
+      const lakeLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      lakeLabel.setAttribute('x', '600'); lakeLabel.setAttribute('y', '40');
+      lakeLabel.setAttribute('text-anchor', 'middle');
+      lakeLabel.setAttribute('fill', theme.accent);
+      lakeLabel.setAttribute('font-size', '12');
+      lakeLabel.setAttribute('font-weight', 'bold');
+      lakeLabel.textContent = '▲ LAKEFRONT / NORTH — COURTYARD OPENS TO WATER ▲';
+      svg.appendChild(lakeLabel);
 
+      const roadLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      roadLabel.setAttribute('x', '600'); roadLabel.setAttribute('y', '780');
+      roadLabel.setAttribute('text-anchor', 'middle');
+      roadLabel.setAttribute('fill', theme.accent);
+      roadLabel.setAttribute('font-size', '12');
+      roadLabel.setAttribute('font-weight', 'bold');
+      roadLabel.textContent = '▼ ROAD / SOUTH — 3-CAR GARAGE & BUNKER ACCESS ▼';
+      svg.appendChild(roadLabel);
+
+      // Rooms
       SPACES.forEach(sp => {
         const px = OX + sp.x * S;
         const py = OY + sp.y * S;
         const pw = sp.w * S;
         const ph = sp.h * S;
 
-        let fill = 'transparent';
-        if (sp.isExterior) fill = 'rgba(125, 211, 252, 0.05)';
-        if (sp.isGarage) fill = 'rgba(148, 163, 184, 0.06)';
-        if (sp.id === 'rm-101') fill = 'rgba(56, 189, 248, 0.07)';
+        // Room rectangle
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', px); rect.setAttribute('y', py);
+        rect.setAttribute('width', pw); rect.setAttribute('height', ph);
+        rect.setAttribute('fill', sp.outdoor ? 'rgba(125, 211, 252, 0.05)' : 'transparent');
+        rect.setAttribute('stroke', theme.wall);
+        rect.setAttribute('stroke-width', sp.outdoor ? '1.5' : '3');
+        rect.setAttribute('stroke-dasharray', sp.outdoor ? '6,4' : 'none');
+        svg.appendChild(rect);
 
-        const rect = el('rect', {
-          x: px, y: py, width: pw, height: ph,
-          fill: fill,
-          stroke: 'var(--line-heavy)',
-          'stroke-width': sp.isExterior ? '1.4' : '3.2',
-          'stroke-dasharray': sp.isExterior ? '6,4' : 'none',
-          class: `room-hitbox ${sp.id === selectedId ? 'is-selected' : ''}`
-        }, gRooms);
-        rect.addEventListener('click', () => selectSpace(sp.id));
-
-        if (!sp.isExterior) {
-          el('rect', {
-            x: px + 4, y: py + 4, width: pw - 8, height: ph - 8,
-            fill: 'none', stroke: 'var(--line-medium)', 'stroke-width': '0.9', 'pointer-events': 'none'
-          }, gRooms);
+        // Inner wall line
+        if (!sp.outdoor) {
+          const innerRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          innerRect.setAttribute('x', px + 4); innerRect.setAttribute('y', py + 4);
+          innerRect.setAttribute('width', pw - 8); innerRect.setAttribute('height', ph - 8);
+          innerRect.setAttribute('fill', 'none');
+          innerRect.setAttribute('stroke', theme.wallInner);
+          innerRect.setAttribute('stroke-width', '1');
+          svg.appendChild(innerRect);
         }
 
-        // Room tag
-        drawRoomTag(el, gRooms, sp, px, py, pw, ph);
+        // Room label
+        const cx = px + pw / 2;
+        const cy = py + ph / 2;
+        
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('x', cx); label.setAttribute('y', cy - 8);
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('fill', theme.text);
+        label.setAttribute('font-size', '10');
+        label.setAttribute('font-weight', 'bold');
+        label.textContent = `${sp.code} · ${sp.name}`;
+        svg.appendChild(label);
+
+        const dims = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        dims.setAttribute('x', cx); dims.setAttribute('y', cy + 5);
+        dims.setAttribute('text-anchor', 'middle');
+        dims.setAttribute('fill', theme.textMuted);
+        dims.setAttribute('font-size', '9');
+        dims.textContent = `${sp.dims} · ${sp.sqft} SF`;
+        svg.appendChild(dims);
       });
-
-      // Door swings
-      drawDoorSwings(el, gRooms);
-
-      // Dimensions
-      if (layers.dims) {
-        drawExteriorDimensions(el, svg);
-      }
 
       // Bunker overlay
-      if (layers.bunker) {
-        drawBunkerOverlay(el, svg);
-      }
+      const bx = OX + 20 * S;
+      const by = OY + 44 * S;
+      const bw = 20 * S;
+      const bh = 20 * S;
 
-      // MEP overlay
-      if (layers.mep) {
-        drawMEPOverlay(el, svg);
-      }
+      const bunkerRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bunkerRect.setAttribute('x', bx); bunkerRect.setAttribute('y', by);
+      bunkerRect.setAttribute('width', bw); bunkerRect.setAttribute('height', bh);
+      bunkerRect.setAttribute('fill', 'rgba(244, 63, 94, 0.08)');
+      bunkerRect.setAttribute('stroke', theme.bunker);
+      bunkerRect.setAttribute('stroke-width', '2');
+      bunkerRect.setAttribute('stroke-dasharray', '10,5');
+      svg.appendChild(bunkerRect);
 
-      // Title block
-      drawTitleBlock(el, svg);
-    }
-
-    function drawRoomTag(el, parent, sp, px, py, pw, ph) {
-      const g = el('g', { 'pointer-events': 'none' }, parent);
-      const cx = px + pw / 2;
-      const cy = py + ph / 2;
-
-      if (pw <= 75 && ph >= 280) {
-        const t = el('text', {
-          x: cx, y: cy, 'text-anchor': 'middle',
-          transform: `rotate(-90, ${cx}, ${cy})`,
-          fill: 'var(--line-heavy)', 'font-family': 'JetBrains Mono', 'font-size': '8.5', 'font-weight': 'bold'
-        }, g);
-        t.textContent = `${sp.code} · ${sp.name} (${sp.sqft} SF)`;
-        return;
-      }
-
-      if (ph <= 54) {
-        const t = el('text', {
-          x: cx, y: cy + 3, 'text-anchor': 'middle',
-          fill: 'var(--line-heavy)', 'font-family': 'JetBrains Mono', 'font-size': '7.4', 'font-weight': 'bold'
-        }, g);
-        t.textContent = `${sp.code} · ${sp.name} (${sp.sqft} SF)`;
-        return;
-      }
-
-      const t1 = el('text', {
-        x: cx, y: cy - 8, 'text-anchor': 'middle',
-        fill: 'var(--line-heavy)', 'font-family': 'JetBrains Mono',
-        'font-size': pw < 115 ? '7.2' : '8.8', 'font-weight': 'bold'
-      }, g);
-      t1.textContent = `${sp.code} · ${sp.name}`;
-
-      const t2 = el('text', {
-        x: cx, y: cy + 5, 'text-anchor': 'middle',
-        fill: 'var(--line-medium)', 'font-family': 'JetBrains Mono', 'font-size': '7.5'
-      }, g);
-      t2.textContent = `${sp.dims} · ${sp.sqft} SF`;
-
-      const t3 = el('text', {
-        x: cx, y: cy + 16, 'text-anchor': 'middle',
-        fill: 'var(--accent-primary)', 'font-family': 'JetBrains Mono', 'font-size': '7'
-      }, g);
-      t3.textContent = `CLG ${sp.clg}`;
-    }
-
-    function drawDoorSwings(el, parent) {
-      const g = el('g', { 'pointer-events': 'none' }, parent);
-      const swings = [
-        { x: OX + 16 * S, y: OY + 8 * S, r: 24 },   // Master to Great Room
-        { x: OX + 10 * S, y: OY + 18 * S, r: 20 },  // Master Bath
-        { x: OX + 10 * S, y: OY + 24 * S, r: 20 },  // WIC
-        { x: OX + 16 * S, y: OY + 34 * S, r: 22 },  // Office
-        { x: OX + 40 * S, y: OY + 6 * S, r: 22 },   // Kitchen
-        { x: OX + 56 * S, y: OY + 7 * S, r: 22 },   // Theater
-        { x: OX + 48 * S, y: OY + 46 * S, r: 24 },  // Mudroom
-        { x: OX + 48 * S, y: OY + 58 * S, r: 20 },  // Laundry
-      ];
-      swings.forEach(d => {
-        el('circle', { cx: d.x, cy: d.y, r: 2.4, fill: 'var(--accent-primary)' }, g);
-        el('path', {
-          d: `M ${d.x} ${d.y} L ${d.x + d.r} ${d.y} A ${d.r} ${d.r} 0 0 1 ${d.x} ${d.y + d.r}`,
-          fill: 'none', stroke: 'var(--line-light)', 'stroke-width': '1', 'stroke-dasharray': '2,2'
-        }, g);
-      });
-    }
-
-    function drawExteriorDimensions(el, svg) {
-      const g = el('g', { 'pointer-events': 'none' });
-      const dim = (x1, y1, x2, y2, txt, off) => {
-        if (y1 === y2) {
-          const y = y1 + off;
-          el('line', { x1, y1: y, x2, y2: y, stroke: 'var(--line-medium)', 'stroke-width': '1' }, g);
-          el('line', { x1, y1, x2: x1, y2: y, stroke: 'var(--line-light)', 'stroke-width': '0.6' }, g);
-          el('line', { x1: x2, y1: y2, x2, y2: y, stroke: 'var(--line-light)', 'stroke-width': '0.6' }, g);
-          el('line', { x1: x1 - 4, y1: y + 4, x2: x1 + 4, y2: y - 4, stroke: 'var(--line-heavy)', 'stroke-width': '1.6' }, g);
-          el('line', { x1: x2 - 4, y1: y + 4, x2: x2 + 4, y2: y - 4, stroke: 'var(--line-heavy)', 'stroke-width': '1.6' }, g);
-          const t = el('text', { x: (x1 + x2) / 2, y: y - 4, 'text-anchor': 'middle', fill: 'var(--line-heavy)', 'font-family': 'JetBrains Mono', 'font-size': '9', 'font-weight': 'bold' }, g);
-          t.textContent = txt;
-        } else {
-          const x = x1 + off;
-          el('line', { x1: x, y1, x2: x, y2, stroke: 'var(--line-medium)', 'stroke-width': '1' }, g);
-          el('line', { x1, y1, x2: x, y2: y1, stroke: 'var(--line-light)', 'stroke-width': '0.6' }, g);
-          el('line', { x1: x2, y1: y2, x2: x, y2: y2, stroke: 'var(--line-light)', 'stroke-width': '0.6' }, g);
-          el('line', { x1: x - 4, y1: y1 + 4, x2: x + 4, y2: y1 - 4, stroke: 'var(--line-heavy)', 'stroke-width': '1.6' }, g);
-          el('line', { x1: x - 4, y1: y2 + 4, x2: x + 4, y2: y2 - 4, stroke: 'var(--line-heavy)', 'stroke-width': '1.6' }, g);
-          const t = el('text', {
-            x: x - 5, y: (y1 + y2) / 2, 'text-anchor': 'middle',
-            transform: `rotate(-90, ${x - 5}, ${(y1 + y2) / 2})`,
-            fill: 'var(--line-heavy)', 'font-family': 'JetBrains Mono', 'font-size': '9', 'font-weight': 'bold'
-          }, g);
-          t.textContent = txt;
-        }
-      };
-
-      dim(OX, OY, OX + 16 * S, OY, "16'-0\" WEST", -16);
-      dim(OX + 16 * S, OY, OX + 40 * S, OY, "24'-0\" GREAT", -16);
-      dim(OX + 40 * S, OY, OX + 56 * S, OY, "16'-0\" KITCHEN", -16);
-      dim(OX + 56 * S, OY, OX + 72 * S, OY, "16'-0\" EAST", -16);
-      dim(OX, OY, OX + 72 * S, OY, "72'-0\" OVERALL WIDTH", -34);
-
-      dim(OX, OY, OX, OY + 64 * S, "64'-0\" DEPTH", -22);
-      dim(OX + 72 * S, OY, OX + 72 * S, OY + 64 * S, "64'-0\" DEPTH", 22);
-    }
-
-    function drawBunkerOverlay(el, svg) {
-      const g = el('g', { id: 'cad-bunker-layer' });
-
-      // Bunker footprint under garage
-      const bx0 = OX + 20 * S;
-      const by0 = OY + 44 * S;
-      const bw0 = 20 * S;
-      const bh0 = 20 * S;
-
-      el('rect', {
-        x: bx0, y: by0, width: bw0, height: bh0,
-        fill: bunkerFocus ? 'rgba(244, 63, 94, 0.16)' : 'rgba(244, 63, 94, 0.06)',
-        stroke: 'var(--accent-bunker)', 'stroke-width': bunkerFocus ? '3' : '2',
-        'stroke-dasharray': '10,5', 'pointer-events': 'none'
-      }, g);
-
-      // Stair symbol
-      el('rect', {
-        x: OX + 48 * S, y: OY + 44 * S, width: 4 * S, height: 6 * S,
-        fill: 'url(#concreteHatch)', stroke: 'var(--accent-bunker)', 'stroke-width': '1.8', 'pointer-events': 'none'
-      }, g);
-      const tStair = el('text', {
-        x: OX + 50 * S, y: OY + 47.5 * S, 'text-anchor': 'middle',
-        fill: 'var(--accent-bunker)', 'font-family': 'JetBrains Mono', 'font-size': '7', 'font-weight': 'bold', 'pointer-events': 'none'
-      }, g);
-      tStair.textContent = 'DN TO B1';
-
-      // Bunker detail view
-      const dx = 96;
-      const dy = 762;
-      const ds = 9.5;
-
-      el('rect', {
-        x: dx - 14, y: dy - 26, width: 20 * ds + 28, height: 20 * ds + 46, rx: 4,
-        fill: 'var(--bg-sheet)', stroke: 'var(--accent-bunker)', 'stroke-width': '1.8'
-      }, g);
-
-      const dTitle = el('text', {
-        x: dx, y: dy - 10, fill: 'var(--accent-bunker)',
-        'font-family': 'JetBrains Mono', 'font-size': '9.5', 'font-weight': 'bold'
-      }, g);
-      dTitle.textContent = 'DETAIL 2 / A-101 · FEMA P-320 BUNKER (20'-0" × 20'-0" = 400 SF)';
-
-      el('rect', {
-        x: dx - 6, y: dy - 6, width: 20 * ds + 12, height: 20 * ds + 12,
-        fill: 'url(#concreteHatch)', stroke: 'var(--accent-bunker)', 'stroke-width': '2.2'
-      }, g);
-
-      BUNKER_SPACES.forEach(bs => {
-        const px = dx + bs.bx * ds;
-        const py = dy + bs.by * ds;
-        const pw = bs.bw * ds;
-        const ph = bs.bh * ds;
-
-        const r = el('rect', {
-          x: px, y: py, width: pw, height: ph,
-          fill: 'var(--bg-sheet)', stroke: 'var(--accent-bunker)', 'stroke-width': '1.6',
-          class: `room-hitbox ${bs.id === selectedId ? 'is-selected' : ''}`
-        }, g);
-        r.addEventListener('click', () => selectSpace(bs.id));
-
-        const t1 = el('text', {
-          x: px + pw / 2, y: py + ph / 2 - 4, 'text-anchor': 'middle',
-          fill: 'var(--line-heavy)', 'font-family': 'JetBrains Mono', 'font-size': '6.8', 'font-weight': 'bold', 'pointer-events': 'none'
-        }, g);
-        t1.textContent = `${bs.code} · ${bs.name}`;
-
-        const t2 = el('text', {
-          x: px + pw / 2, y: py + ph / 2 + 7, 'text-anchor': 'middle',
-          fill: 'var(--accent-bunker)', 'font-family': 'JetBrains Mono', 'font-size': '6.5', 'pointer-events': 'none'
-        }, g);
-        t2.textContent = `${bs.dims} (${bs.sqft} SF)`;
-      });
-    }
-
-    function drawMEPOverlay(el, svg) {
-      const g = el('g', { 'pointer-events': 'none' });
+      const bunkerLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      bunkerLabel.setAttribute('x', bx + bw/2); bunkerLabel.setAttribute('y', by + bh/2);
+      bunkerLabel.setAttribute('text-anchor', 'middle');
+      bunkerLabel.setAttribute('fill', theme.bunker);
+      bunkerLabel.setAttribute('font-size', '11');
+      bunkerLabel.setAttribute('font-weight', 'bold');
+      bunkerLabel.textContent = 'B1 BUNKER';
+      svg.appendChild(bunkerLabel);
 
       // Solar arrays
       const arrays = [
-        { x: 0, y: 0, w: 16, h: 20, label: 'PV-A: 4.2 kW' },
-        { x: 16, y: 0, w: 24, h: 20, label: 'PV-B: 6.8 kW' },
-        { x: 56, y: 0, w: 16, h: 14, label: 'PV-C: 3.4 kW' }
+        { x: 0, y: 0, w: 16, h: 20 },
+        { x: 16, y: 0, w: 24, h: 20 },
+        { x: 56, y: 0, w: 16, h: 14 }
       ];
       arrays.forEach(a => {
-        const px = OX + a.x * S, py = OY + a.y * S, pw = a.w * S, ph = a.h * S;
-        el('rect', { x: px, y: py, width: pw, height: ph, fill: 'url(#solarHatch)', stroke: 'var(--accent-solar)', 'stroke-width': '1.6', 'stroke-dasharray': '6,3' }, g);
-        el('rect', { x: px + 6, y: py + 6, width: a.label.length * 5.6 + 12, height: 15, rx: 3, fill: '#78350f', stroke: 'var(--accent-solar)', 'stroke-width': '0.9' }, g);
-        const t = el('text', { x: px + 12, y: py + 16, fill: '#fef3c7', 'font-family': 'JetBrains Mono', 'font-size': '7.4', 'font-weight': 'bold' }, g);
-        t.textContent = a.label;
+        const px = OX + a.x * S;
+        const py = OY + a.y * S;
+        const pw = a.w * S;
+        const ph = a.h * S;
+
+        const solarRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        solarRect.setAttribute('x', px); solarRect.setAttribute('y', py);
+        solarRect.setAttribute('width', pw); solarRect.setAttribute('height', ph);
+        solarRect.setAttribute('fill', 'none');
+        solarRect.setAttribute('stroke', theme.solar);
+        solarRect.setAttribute('stroke-width', '1.5');
+        solarRect.setAttribute('stroke-dasharray', '6,3');
+        svg.appendChild(solarRect);
       });
 
-      // Wet walls
-      const wets = [
-        { x1: 0, y1: 18, x2: 10, y2: 18 },
-        { x1: 40, y1: 0, x2: 40, y2: 12 },
-        { x1: 48, y1: 40, x2: 48, y2: 52 }
-      ];
-      wets.forEach(w => {
-        el('line', {
-          x1: OX + w.x1 * S, y1: OY + w.y1 * S, x2: OX + w.x2 * S, y2: OY + w.y2 * S,
-          stroke: 'var(--accent-mep)', 'stroke-width': '4.5', 'stroke-linecap': 'round'
-        }, g);
-      });
-    }
+      // Dimensions
+      const dim = (x1, y1, x2, y2, txt) => {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+        line.setAttribute('stroke', theme.wall);
+        line.setAttribute('stroke-width', '1');
+        svg.appendChild(line);
 
-    function drawTitleBlock(el, svg) {
-      const tx = 1282;
-      const ty = 22;
-      const tw = 256;
-      const th = 1016;
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('x', (x1 + x2) / 2);
+        label.setAttribute('y', (y1 + y2) / 2 - 5);
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('fill', theme.text);
+        label.setAttribute('font-size', '10');
+        label.setAttribute('font-weight', 'bold');
+        label.textContent = txt;
+        svg.appendChild(label);
+      };
 
-      const g = el('g', { 'pointer-events': 'none' });
-      el('rect', { x: tx, y: ty, width: tw, height: th, fill: 'var(--bg-sheet)', stroke: 'var(--line-heavy)', 'stroke-width': '2' }, g);
-
-      // North arrow
-      const cx = tx + tw / 2;
-      el('circle', { cx: cx, cy: 76, r: 22, fill: 'none', stroke: 'var(--line-heavy)', 'stroke-width': '1.5' }, g);
-      el('polygon', { points: `${cx},54 ${cx + 7},82 ${cx},75 ${cx - 7},82`, fill: 'var(--accent-primary)' }, g);
-      const tN = el('text', { x: cx, y: 48, 'text-anchor': 'middle', fill: 'var(--line-heavy)', 'font-family': 'JetBrains Mono', 'font-size': '11', 'font-weight': 'bold' }, g);
-      tN.textContent = 'TRUE NORTH (LAKE)';
-
-      // Scale bar
-      const sbX = tx + 24, sbY = 122;
-      el('rect', { x: sbX, y: sbY, width: 104, height: 7, fill: 'var(--line-heavy)' }, g);
-      el('rect', { x: sbX + 104, y: sbY, width: 104, height: 7, fill: 'none', stroke: 'var(--line-heavy)', 'stroke-width': '1.2' }, g);
-      [['0'', sbX], ['10'', sbX + 104], ['20'', sbX + 208]].forEach(([lbl, xPos]) => {
-        const ts = el('text', { x: xPos, y: sbY + 18, 'text-anchor': 'middle', fill: 'var(--line-medium)', 'font-family': 'JetBrains Mono', 'font-size': '8.5' }, g);
-        ts.textContent = lbl;
-      });
-
-      // Sections
-      const sections = [
-        {
-          y: 162, title: 'AREA SUMMARY',
-          lines: [
-            'WEST WING (MASTER):   640 SF',
-            'NORTH WING (LIVING):  800 SF',
-            'EAST WING (LEISURE):  640 SF',
-            'TOTAL CONDITIONED:  2,272 SF',
-            '3-CAR GARAGE:         768 SF',
-            'COURTYARD:             800 SF',
-            'BUNKER (B1):           400 SF'
-          ]
-        },
-        {
-          y: 332, title: 'FEMA P-320 BUNKER SPEC',
-          lines: [
-            'SIZE: 20'×20' = 400 SF',
-            'DEPTH: 8' BELOW GRADE',
-            'WALLS: 12" REINFORCED CONC.',
-            'DESIGN: 250 MPH TORNADO',
-            'MISSILE: 15-LB 2x4 @ 100 MPH',
-            'CAPACITY: 8 PERSONS',
-            'AIR: CBRN FILTRATION',
-            'WATER: 2,500 GAL CISTERN',
-            'POWER: SOLAR + BATTERY',
-            'EGRESS: HATCH TO GRADE'
-          ]
-        },
-        {
-          y: 536, title: 'MECKLENBURG COUNTY NOTES',
-          lines: [
-            '1. SOIL: MECKLENBURG SERIES',
-            '   (CLAY LOAM, LOW SHRINK-SWELL)',
-            '2. BEDROCK: 60"+ DEEP (GNEISS)',
-            '3. FLOOD: NONE (FEMA ZONE X)',
-            '4. WATER TABLE: >6 FT DEEP',
-            '5. PERMIT: SEALED CONSTRUCTION',
-            '   DOCS REQUIRED (ICC 500-2023)',
-            '6. IRC R323 COMPLIANT'
-          ]
-        }
-      ];
-
-      sections.forEach(sec => {
-        el('line', { x1: tx, y1: sec.y, x2: tx + tw, y2: sec.y, stroke: 'var(--line-heavy)', 'stroke-width': '1.5' }, g);
-        const thTxt = el('text', { x: tx + 14, y: sec.y + 18, fill: 'var(--accent-primary)', 'font-family': 'JetBrains Mono', 'font-size': '9.5', 'font-weight': 'bold' }, g);
-        thTxt.textContent = sec.title;
-
-        sec.lines.forEach((ln, idx) => {
-          const lTxt = el('text', {
-            x: tx + 14, y: sec.y + 36 + idx * 15,
-            fill: ln.includes('TOTAL') ? 'var(--line-heavy)' : 'var(--line-medium)',
-            'font-family': 'JetBrains Mono', 'font-size': '8.2',
-            'font-weight': ln.includes('TOTAL') ? 'bold' : 'normal'
-          }, g);
-          lTxt.textContent = ln;
-        });
-      });
-
-      // AIA stamp
-      el('line', { x1: tx, y1: 700, x2: tx + tw, y2: 700, stroke: 'var(--line-heavy)', 'stroke-width': '2' }, g);
-      const stampItems = [
-        { y: 724, k: 'PROJECT TITLE', v: 'LAKEFRONT COURTYARD RANCH' },
-        { y: 780, k: 'LOCATION', v: 'MECKLENBURG COUNTY, NC' },
-        { y: 836, k: 'DRAWING SCALE', v: '1/4" = 1'-0" (12 PX = 1'-0")' },
-        { y: 892, k: 'ISSUE STATUS', v: 'CONCEPT / PERMIT PREP' }
-      ];
-      stampItems.forEach(st => {
-        const tk = el('text', { x: tx + 14, y: st.y, fill: 'var(--text-muted)', 'font-family': 'JetBrains Mono', 'font-size': '8' }, g);
-        tk.textContent = st.k;
-        const tv = el('text', { x: tx + 14, y: st.y + 16, fill: 'var(--line-heavy)', 'font-family': 'JetBrains Mono', 'font-size': '9.5', 'font-weight': 'bold' }, g);
-        tv.textContent = st.v;
-        el('line', { x1: tx, y1: st.y + 28, x2: tx + tw, y2: st.y + 28, stroke: 'var(--line-light)', 'stroke-width': '0.9' }, g);
-      });
-
-      const tSheetLbl = el('text', { x: tx + 14, y: 950, fill: 'var(--text-muted)', 'font-family': 'JetBrains Mono', 'font-size': '9' }, g);
-      tSheetLbl.textContent = 'SHEET NUMBER';
-      const tSheetNo = el('text', { x: tx + tw / 2, y: 1010, 'text-anchor': 'middle', fill: 'var(--accent-primary)', 'font-family': 'JetBrains Mono', 'font-size': '44', 'font-weight': 'bold' }, g);
-      tSheetNo.textContent = 'A-101';
-    }
-
-    function selectSpace(id) {
-      selectedId = id;
-      renderCAD();
-      renderInspector();
-      renderSchedule();
-    }
-
-    function renderInspector() {
-      const all = [...SPACES, ...BUNKER_SPACES];
-      const sp = all.find(item => item.id === selectedId) || SPACES[0];
-      const badgeColor = sp.isBunker ? 'var(--accent-bunker)' : 'var(--accent-primary)';
-
-      document.getElementById('inspector-body').innerHTML = `
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="px-2 py-0.5 rounded font-cad text-[11px] font-bold border" style="border-color: ${badgeColor}; color: ${badgeColor};">
-              ${sp.level} · ${sp.code}
-            </span>
-            <span class="font-cad text-[10px]" style="color: var(--text-muted);">${sp.wing}</span>
-          </div>
-          <h3 class="font-cad text-sm font-bold leading-snug">${sp.name}</h3>
-
-          <div class="grid grid-cols-3 gap-1.5 p-2 rounded border font-cad text-[11px]" style="border-color: var(--border-ui); background-color: var(--bg-workspace);">
-            <div>
-              <div class="text-[9px]" style="color: var(--text-muted);">DIMENSIONS</div>
-              <div class="font-bold">${sp.dims}</div>
-            </div>
-            <div>
-              <div class="text-[9px]" style="color: var(--text-muted);">NET AREA</div>
-              <div class="font-bold">${sp.sqft} SF</div>
-            </div>
-            <div>
-              <div class="text-[9px]" style="color: var(--text-muted);">CEILING</div>
-              <div class="font-bold">${sp.clg.split(' ')[0]}</div>
-            </div>
-          </div>
-
-          <div class="p-2.5 rounded border-l-2 text-xs space-y-1" style="border-color: ${badgeColor}; background-color: var(--bg-workspace);">
-            <div class="font-cad text-[10px] font-bold uppercase" style="color: ${badgeColor};">Architectural</div>
-            <p class="leading-relaxed text-[11px]">${sp.arch}</p>
-          </div>
-
-          <div class="p-2.5 rounded border-l-2 text-xs space-y-1" style="border-color: var(--accent-solar); background-color: var(--bg-workspace);">
-            <div class="font-cad text-[10px] font-bold uppercase" style="color: var(--accent-solar);">MEP & Systems</div>
-            <p class="leading-relaxed text-[11px]">${sp.mep}</p>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderSchedule() {
-      const all = [...SPACES, ...BUNKER_SPACES];
-      document.getElementById('schedule-list').innerHTML = all.map(sp => {
-        const active = sp.id === selectedId;
-        return `
-          <button onclick="selectSpace('${sp.id}')" class="w-full text-left py-1.5 px-2 flex items-center justify-between transition hover:opacity-80 ${active ? 'font-bold' : ''}" style="${active ? 'background-color: var(--room-selected); color: var(--accent-primary);' : ''}">
-            <span class="truncate pr-2">${sp.code} · ${sp.name}</span>
-            <span class="shrink-0">${sp.sqft} SF</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function toggleLayer(name) {
-      layers[name] = document.getElementById(`chk-${name}`).checked;
-      renderCAD();
-    }
-
-    function toggleBunkerFocus() {
-      bunkerFocus = !bunkerFocus;
-      if (bunkerFocus) {
-        layers.bunker = true;
-        document.getElementById('chk-bunker').checked = true;
-        selectSpace('b-01');
-      } else {
-        renderCAD();
-      }
+      dim(OX, OY - 20, OX + 72 * S, OY - 20, "72'-0\" OVERALL WIDTH");
+      dim(OX - 20, OY, OX - 20, OY + 64 * S, "64'-0\" DEPTH");
     }
 
     function setTheme(theme) {
-      document.body.setAttribute('data-theme', theme);
-      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
-        const isAct = btn.getAttribute('data-theme-btn') === theme;
-        btn.style.backgroundColor = isAct ? 'var(--accent-primary)' : 'transparent';
-        btn.style.color = isAct ? '#041527' : 'var(--text-main)';
-      });
-      renderCAD();
-    }
-
-    function applyTransform() {
-      const stage = document.getElementById('cad-transform-stage');
-      stage.style.transform = `translate(${viewState.x}px, ${viewState.y}px) scale(${viewState.scale})`;
-      document.getElementById('zoom-label').textContent = `${Math.round(viewState.scale * 100)}%`;
-    }
-
-    function zoomBy(delta) {
-      viewState.scale = Math.min(2.6, Math.max(0.55, +(viewState.scale + delta).toFixed(2)));
-      applyTransform();
-    }
-
-    function resetView() {
-      viewState = { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0 };
-      applyTransform();
-    }
-
-    function initPanZoom() {
-      const vp = document.getElementById('cad-viewport');
-      vp.addEventListener('wheel', e => {
-        e.preventDefault();
-        zoomBy(e.deltaY < 0 ? 0.12 : -0.12);
-      }, { passive: false });
-
-      vp.addEventListener('mousedown', e => {
-        if (e.target.classList.contains('room-hitbox')) return;
-        viewState.dragging = true;
-        viewState.startX = e.clientX - viewState.x;
-        viewState.startY = e.clientY - viewState.y;
-        vp.classList.add('is-panning');
-      });
-
-      window.addEventListener('mousemove', e => {
-        if (!viewState.dragging) return;
-        viewState.x = e.clientX - viewState.startX;
-        viewState.y = e.clientY - viewState.startY;
-        applyTransform();
-      });
-
-      window.addEventListener('mouseup', () => {
-        viewState.dragging = false;
-        vp.classList.remove('is-panning');
-      });
+      currentTheme = theme;
+      document.querySelectorAll('.btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      render();
     }
 
     function exportSVG() {
-      const svgEl = document.getElementById('cad-svg').cloneNode(true);
-      const styles = getComputedStyle(document.body);
-      const bg = styles.getPropertyValue('--bg-sheet').trim() || '#082747';
-      const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      bgRect.setAttribute('x', '0');
-      bgRect.setAttribute('y', '0');
-      bgRect.setAttribute('width', '1560');
-      bgRect.setAttribute('height', '1060');
-      bgRect.setAttribute('fill', bg);
-      svgEl.insertBefore(bgRect, svgEl.firstChild);
-
-      let raw = new XMLSerializer().serializeToString(svgEl);
-      const vars = [
-        '--bg-sheet', '--line-heavy', '--line-medium', '--line-light',
-        '--line-grid', '--line-grid-major', '--wall-hatch', '--text-main',
-        '--text-muted', '--accent-primary', '--accent-solar', '--accent-bunker',
-        '--accent-mep', '--accent-acoustic'
-      ];
-      vars.forEach(v => {
-        const val = styles.getPropertyValue(v).trim();
-        raw = raw.replaceAll(`var(${v})`, val);
-      });
-
+      const svgEl = document.getElementById('cad-svg');
+      const raw = new XMLSerializer().serializeToString(svgEl);
       const blob = new Blob([raw], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -931,11 +390,8 @@
       URL.revokeObjectURL(url);
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      initPanZoom();
-      setTheme('cyanotype');
-      selectSpace('rm-101');
-    });
+    // Initial render
+    render();
   </script>
 </body>
 </html>
