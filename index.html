@@ -3,394 +3,197 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sheet A-101 — Lakefront Courtyard Ranch + FEMA Bunker</title>
+  <title>Sheet A-101 — Courtyard Ranch 1592 SF + FEMA Bunker</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'Courier New', monospace;
-      background: #041527;
-      color: #f0f9ff;
-      min-height: 100vh;
-      padding: 20px;
-    }
-    .header {
-      background: #061d36;
-      border: 2px solid #38bdf8;
-      padding: 15px;
-      margin-bottom: 20px;
-      border-radius: 8px;
-    }
-    .header h1 {
-      font-size: 14px;
-      color: #38bdf8;
-      margin-bottom: 5px;
-    }
-    .header p {
-      font-size: 11px;
-      color: #93c5fd;
-    }
-    .controls {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 15px;
-      flex-wrap: wrap;
-    }
-    .btn {
-      background: #061d36;
-      border: 1px solid #38bdf8;
-      color: #38bdf8;
-      padding: 8px 16px;
-      cursor: pointer;
-      border-radius: 4px;
-      font-family: inherit;
-      font-size: 12px;
-    }
+    body { font-family: 'Courier New', monospace; background: #041527; color: #f0f9ff; min-height: 100vh; padding: 16px; }
+    .header { background: #061d36; border: 2px solid #38bdf8; padding: 12px 16px; margin-bottom: 16px; border-radius: 6px; }
+    .header h1 { font-size: 13px; color: #38bdf8; margin-bottom: 4px; }
+    .header p { font-size: 10px; color: #93c5fd; }
+    .controls { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .btn { background: #061d36; border: 1px solid #38bdf8; color: #38bdf8; padding: 6px 14px; cursor: pointer; border-radius: 4px; font-family: inherit; font-size: 11px; }
     .btn:hover { background: #082747; }
     .btn.active { background: #38bdf8; color: #041527; }
-    .canvas-container {
-      background: #082747;
-      border: 2px solid #fff;
-      border-radius: 8px;
-      padding: 20px;
-      overflow: auto;
-    }
-    svg {
-      display: block;
-      margin: 0 auto;
-      background: #082747;
-    }
-    .legend {
-      margin-top: 20px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 15px;
-    }
-    .legend-item {
-      background: #061d36;
-      border: 1px solid #1e4976;
-      padding: 12px;
-      border-radius: 4px;
-    }
-    .legend-item h3 {
-      font-size: 11px;
-      color: #38bdf8;
-      margin-bottom: 8px;
-    }
-    .legend-item p {
-      font-size: 10px;
-      color: #93c5fd;
-      line-height: 1.4;
-    }
-    @media print {
-      .controls, .legend { display: none; }
-      body { background: #fff; color: #000; }
-      .canvas-container { border: 1px solid #000; }
-    }
+    .canvas-wrap { background: #082747; border: 2px solid #fff; border-radius: 6px; padding: 16px; overflow: auto; }
+    svg { display: block; margin: 0 auto; }
+    .panels { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .panel { background: #061d36; border: 1px solid #1e4976; padding: 12px; border-radius: 4px; }
+    .panel h3 { font-size: 10px; color: #38bdf8; margin-bottom: 6px; text-transform: uppercase; }
+    .panel p { font-size: 9px; color: #93c5fd; line-height: 1.5; }
+    @media print { .controls, .panels { display: none; } body { background: #fff; color: #000; } .canvas-wrap { border: 1px solid #000; } }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>SHEET A-101 — LAKEFRONT COURTYARD RANCH + FEMA P-320 BUNKER</h1>
-    <p>Orthographic 2D Construction Drawing · Scale: 1/4" = 1'-0" · Mecklenburg County, NC</p>
+    <h1>SHEET A-101 — LAKEFRONT COURTYARD RANCH · 1,592 SF LIVING + FEMA P-320 BUNKER</h1>
+    <p>Orthographic 2D · Scale 1/4" = 1'-0" · Mecklenburg County, NC · 68' × 52' Footprint</p>
   </div>
-
   <div class="controls">
-    <button class="btn active" onclick="setTheme('cyanotype')">Cyanotype</button>
-    <button class="btn" onclick="setTheme('autocad')">AutoCAD Dark</button>
-    <button class="btn" onclick="setTheme('plot')">Black on White</button>
+    <button class="btn active" onclick="setTheme('cyanotype',this)">Cyanotype</button>
+    <button class="btn" onclick="setTheme('autocad',this)">AutoCAD</button>
+    <button class="btn" onclick="setTheme('plot',this)">Plot</button>
     <button class="btn" onclick="exportSVG()">Export SVG</button>
     <button class="btn" onclick="window.print()">Plot / PDF</button>
   </div>
-
-  <div class="canvas-container">
-    <svg id="cad-svg" width="1200" height="800" viewBox="0 0 1200 800"></svg>
+  <div class="canvas-wrap">
+    <svg id="cad-svg" width="1100" height="750" viewBox="0 0 1100 750"></svg>
   </div>
-
-  <div class="legend">
-    <div class="legend-item">
-      <h3>AREA SUMMARY</h3>
-      <p>West Wing (Master): 640 SF<br>
-         North Wing (Living): 800 SF<br>
-         East Wing (Leisure): 640 SF<br>
-         Total Conditioned: 2,272 SF<br>
-         3-Car Garage: 768 SF<br>
-         Courtyard: 800 SF<br>
-         Bunker (B1): 400 SF</p>
+  <div class="panels">
+    <div class="panel">
+      <h3>Area Summary</h3>
+      <p>Primary Suite: 288 SF<br>Spa Bath: 120 SF<br>WIC: 72 SF<br>Great Room: 432 SF<br>Kitchen: 168 SF<br>Home Theater: 196 SF<br>Flex/Game: 140 SF<br>Mudroom: 88 SF<br>Laundry: 88 SF<br><b>TOTAL LIVING: 1,592 SF</b><br>2-Car Garage: 660 SF<br>Courtyard: 456 SF<br>Bunker B1: 400 SF</p>
     </div>
-    <div class="legend-item">
-      <h3>FEMA P-320 BUNKER</h3>
-      <p>Size: 20'×20' = 400 SF<br>
-         Depth: 8' below grade<br>
-         Walls: 12" reinforced concrete<br>
-         Design: 250 mph tornado<br>
-         Missile: 15-lb 2x4 @ 100 mph<br>
-         Capacity: 8 persons<br>
-         Air: CBRN filtration<br>
-         Water: 2,500 gal cistern</p>
+    <div class="panel">
+      <h3>FEMA P-320 Bunker</h3>
+      <p>20'×20' = 400 SF<br>8' below grade<br>12" reinforced concrete<br>250 mph tornado design<br>15-lb 2x4 @ 100 mph<br>8-person capacity<br>CBRN air filtration<br>2,500 gal cistern<br>Solar + battery power<br>Hatch egress to grade</p>
     </div>
-    <div class="legend-item">
-      <h3>MECKLENBURG COUNTY</h3>
-      <p>Soil: Mecklenburg series clay loam<br>
-         Bedrock: 60"+ deep (gneiss)<br>
-         Flood: None (FEMA Zone X)<br>
-         Water table: >6 ft deep<br>
-         Permit: Sealed docs required<br>
-         IRC R323 compliant</p>
+    <div class="panel">
+      <h3>Mecklenburg County</h3>
+      <p>Soil: Mecklenburg clay loam<br>Bedrock: 60"+ gneiss<br>Flood: Zone X (none)<br>Water table: >6 ft<br>Permit: sealed docs<br>IRC R323 compliant<br>ICC 500-2023</p>
     </div>
   </div>
 
   <script>
-    const S = 12; // 12 px = 1'-0"
-    const OX = 100;
-    const OY = 80;
+    const S = 11;
+    const OX = 80;
+    const OY = 60;
 
     const SPACES = [
-      { id: 'rm-101', code: '101', name: 'PRIMARY SUITE', dims: "16'x18'", sqft: 288, x: 0, y: 0, w: 16, h: 18 },
-      { id: 'rm-102', code: '102', name: 'SPA BATH', dims: "10'x12'", sqft: 120, x: 0, y: 18, w: 10, h: 12 },
-      { id: 'rm-103', code: '103', name: 'WALK-IN CLOSET', dims: "6'x12'", sqft: 72, x: 10, y: 18, w: 6, h: 12 },
-      { id: 'rm-104', code: '104', name: 'HOME OFFICE', dims: "16'x10'", sqft: 160, x: 0, y: 30, w: 16, h: 10 },
-      { id: 'rm-201', code: '201', name: 'GREAT ROOM', dims: "24'x20'", sqft: 480, x: 16, y: 0, w: 24, h: 20 },
-      { id: 'rm-202', code: '202', name: "CHEF'S KITCHEN", dims: "16'x12'", sqft: 192, x: 40, y: 0, w: 16, h: 12 },
-      { id: 'rm-203', code: '203', name: 'DINING', dims: "16'x8'", sqft: 128, x: 40, y: 12, w: 16, h: 8 },
-      { id: 'rm-301', code: '301', name: 'HOME THEATER', dims: "16'x14'", sqft: 224, x: 56, y: 0, w: 16, h: 14 },
-      { id: 'rm-302', code: '302', name: 'GAME ROOM', dims: "16'x12'", sqft: 192, x: 56, y: 14, w: 16, h: 12 },
-      { id: 'rm-303', code: '303', name: 'FITNESS CENTER', dims: "16'x14'", sqft: 224, x: 56, y: 26, w: 16, h: 14 },
-      { id: 'rm-401', code: '401', name: '3-CAR GARAGE', dims: "32'x24'", sqft: 768, x: 16, y: 40, w: 32, h: 24 },
-      { id: 'rm-402', code: '402', name: 'MUDROOM', dims: "8'x12'", sqft: 96, x: 48, y: 40, w: 8, h: 12 },
-      { id: 'rm-403', code: '403', name: 'LAUNDRY', dims: "8'x12'", sqft: 96, x: 48, y: 52, w: 8, h: 12 },
-      { id: 'ext-1', code: 'EXT-1', name: 'COURTYARD', dims: "40'x20'", sqft: 800, x: 16, y: 20, w: 40, h: 20, outdoor: true },
+      { id:'rm-101', code:'101', name:'PRIMARY SUITE',   dims:"16'x18'", sqft:288, x:0,  y:0,  w:16, h:18, wing:'West' },
+      { id:'rm-102', code:'102', name:'SPA BATH',        dims:"10'x12'", sqft:120, x:0,  y:18, w:10, h:12, wing:'West' },
+      { id:'rm-103', code:'103', name:'WALK-IN CLOSET',  dims:"6'x12'",  sqft:72,  x:10, y:18, w:6,  h:12, wing:'West' },
+      { id:'rm-201', code:'201', name:'GREAT ROOM',      dims:"24'x18'", sqft:432, x:16, y:0,  w:24, h:18, wing:'North' },
+      { id:'rm-202', code:'202', name:'KITCHEN',         dims:"14'x12'", sqft:168, x:40, y:0,  w:14, h:12, wing:'North' },
+      { id:'rm-301', code:'301', name:'HOME THEATER',    dims:"14'x14'", sqft:196, x:54, y:0,  w:14, h:14, wing:'East' },
+      { id:'rm-302', code:'302', name:'FLEX / GAME',     dims:"14'x10'", sqft:140, x:54, y:14, w:14, h:10, wing:'East' },
+      { id:'rm-401', code:'401', name:'2-CAR GARAGE',    dims:"30'x22'", sqft:660, x:16, y:30, w:30, h:22, wing:'South', garage:true },
+      { id:'rm-402', code:'402', name:'MUDROOM',         dims:"8'x11'",  sqft:88,  x:46, y:30, w:8,  h:11, wing:'South' },
+      { id:'rm-403', code:'403', name:'LAUNDRY',         dims:"8'x11'",  sqft:88,  x:46, y:41, w:8,  h:11, wing:'South' },
+      { id:'ext-1',  code:'EXT', name:'COURTYARD',       dims:"38'x12'", sqft:456, x:16, y:18, w:38, h:12, wing:'Center', outdoor:true },
     ];
 
-    let currentTheme = 'cyanotype';
-
-    const themes = {
-      cyanotype: {
-        bg: '#082747',
-        wall: '#ffffff',
-        wallInner: '#bae6fd',
-        text: '#f0f9ff',
-        textMuted: '#93c5fd',
-        accent: '#38bdf8',
-        bunker: '#f43f5e',
-        solar: '#fbbf24',
-      },
-      autocad: {
-        bg: '#1a1d24',
-        wall: '#f8fafc',
-        wallInner: '#cbd5e1',
-        text: '#f8fafc',
-        textMuted: '#94a3b8',
-        accent: '#22d3ee',
-        bunker: '#fb7185',
-        solar: '#f59e0b',
-      },
-      plot: {
-        bg: '#ffffff',
-        wall: '#0f172a',
-        wallInner: '#334155',
-        text: '#0f172a',
-        textMuted: '#475569',
-        accent: '#0284c7',
-        bunker: '#e11d48',
-        solar: '#d97706',
-      }
+    let theme = 'cyanotype';
+    const T = {
+      cyanotype: { bg:'#082747', wall:'#ffffff', inner:'#bae6fd', txt:'#f0f9ff', mut:'#93c5fd', acc:'#38bdf8', bunk:'#f43f5e', sol:'#fbbf24', grid:'rgba(125,211,252,0.12)' },
+      autocad:   { bg:'#1a1d24', wall:'#f8fafc', inner:'#cbd5e1', txt:'#f8fafc', mut:'#94a3b8', acc:'#22d3ee', bunk:'#fb7185', sol:'#f59e0b', grid:'rgba(148,163,184,0.08)' },
+      plot:      { bg:'#ffffff', wall:'#0f172a', inner:'#334155', txt:'#0f172a', mut:'#475569', acc:'#0284c7', bunk:'#e11d48', sol:'#d97706', grid:'rgba(148,163,184,0.18)' }
     };
 
     function render() {
       const svg = document.getElementById('cad-svg');
-      const theme = themes[currentTheme];
+      const c = T[theme];
       svg.innerHTML = '';
+      const ns = 'http://www.w3.org/2000/svg';
+      const el = (tag, attrs) => { const n = document.createElementNS(ns, tag); for (const [k,v] of Object.entries(attrs)) n.setAttribute(k,v); svg.appendChild(n); return n; };
 
-      // Background
-      const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      bgRect.setAttribute('width', '1200');
-      bgRect.setAttribute('height', '800');
-      bgRect.setAttribute('fill', theme.bg);
-      svg.appendChild(bgRect);
+      // Background + grid
+      el('rect', { width:1100, height:750, fill:c.bg });
+      for (let x=0; x<=1100; x+=S*2) el('line', { x1:x, y1:0, x2:x, y2:750, stroke:c.grid, 'stroke-width':0.5 });
+      for (let y=0; y<=750; y+=S*2) el('line', { x1:0, y1:y, x2:1100, y2:y, stroke:c.grid, 'stroke-width':0.5 });
 
-      // Grid
-      const gridGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      for (let x = 0; x <= 1200; x += 24) {
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', x); line.setAttribute('y1', 0);
-        line.setAttribute('x2', x); line.setAttribute('y2', 800);
-        line.setAttribute('stroke', theme.wall);
-        line.setAttribute('stroke-opacity', '0.1');
-        line.setAttribute('stroke-width', '0.5');
-        gridGroup.appendChild(line);
-      }
-      for (let y = 0; y <= 800; y += 24) {
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', 0); line.setAttribute('y1', y);
-        line.setAttribute('x2', 1200); line.setAttribute('y2', y);
-        line.setAttribute('stroke', theme.wall);
-        line.setAttribute('stroke-opacity', '0.1');
-        line.setAttribute('stroke-width', '0.5');
-        gridGroup.appendChild(line);
-      }
-      svg.appendChild(gridGroup);
-
-      // Orientation labels
-      const lakeLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      lakeLabel.setAttribute('x', '600'); lakeLabel.setAttribute('y', '40');
-      lakeLabel.setAttribute('text-anchor', 'middle');
-      lakeLabel.setAttribute('fill', theme.accent);
-      lakeLabel.setAttribute('font-size', '12');
-      lakeLabel.setAttribute('font-weight', 'bold');
-      lakeLabel.textContent = '▲ LAKEFRONT / NORTH — COURTYARD OPENS TO WATER ▲';
-      svg.appendChild(lakeLabel);
-
-      const roadLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      roadLabel.setAttribute('x', '600'); roadLabel.setAttribute('y', '780');
-      roadLabel.setAttribute('text-anchor', 'middle');
-      roadLabel.setAttribute('fill', theme.accent);
-      roadLabel.setAttribute('font-size', '12');
-      roadLabel.setAttribute('font-weight', 'bold');
-      roadLabel.textContent = '▼ ROAD / SOUTH — 3-CAR GARAGE & BUNKER ACCESS ▼';
-      svg.appendChild(roadLabel);
+      // Orientation
+      el('rect', { x:200, y:18, width:700, height:18, fill:'none', stroke:c.acc, 'stroke-width':1, 'stroke-dasharray':'4,3' });
+      const tL = el('text', { x:550, y:31, 'text-anchor':'middle', fill:c.acc, 'font-size':9, 'font-weight':'bold' });
+      tL.textContent = '▲ LAKEFRONT / NORTH — COURTYARD OPENS TO WATER ▲';
+      el('rect', { x:200, y:718, width:700, height:18, fill:'none', stroke:c.acc, 'stroke-width':1, 'stroke-dasharray':'4,3' });
+      const tR = el('text', { x:550, y:731, 'text-anchor':'middle', fill:c.acc, 'font-size':9, 'font-weight':'bold' });
+      tR.textContent = '▼ ROAD / SOUTH — GARAGE & BUNKER ACCESS ▼';
 
       // Rooms
       SPACES.forEach(sp => {
-        const px = OX + sp.x * S;
-        const py = OY + sp.y * S;
-        const pw = sp.w * S;
-        const ph = sp.h * S;
+        const px = OX + sp.x*S, py = OY + sp.y*S, pw = sp.w*S, ph = sp.h*S;
+        el('rect', { x:px, y:py, width:pw, height:ph, fill:sp.outdoor?'rgba(125,211,252,0.04)':sp.garage?'rgba(148,163,184,0.05)':'transparent', stroke:c.wall, 'stroke-width':sp.outdoor?1.2:2.8, 'stroke-dasharray':sp.outdoor?'6,4':'none' });
+        if (!sp.outdoor) el('rect', { x:px+3, y:py+3, width:pw-6, height:ph-6, fill:'none', stroke:c.inner, 'stroke-width':0.8 });
 
-        // Room rectangle
-        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('x', px); rect.setAttribute('y', py);
-        rect.setAttribute('width', pw); rect.setAttribute('height', ph);
-        rect.setAttribute('fill', sp.outdoor ? 'rgba(125, 211, 252, 0.05)' : 'transparent');
-        rect.setAttribute('stroke', theme.wall);
-        rect.setAttribute('stroke-width', sp.outdoor ? '1.5' : '3');
-        rect.setAttribute('stroke-dasharray', sp.outdoor ? '6,4' : 'none');
-        svg.appendChild(rect);
-
-        // Inner wall line
-        if (!sp.outdoor) {
-          const innerRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-          innerRect.setAttribute('x', px + 4); innerRect.setAttribute('y', py + 4);
-          innerRect.setAttribute('width', pw - 8); innerRect.setAttribute('height', ph - 8);
-          innerRect.setAttribute('fill', 'none');
-          innerRect.setAttribute('stroke', theme.wallInner);
-          innerRect.setAttribute('stroke-width', '1');
-          svg.appendChild(innerRect);
+        const cx = px+pw/2, cy = py+ph/2;
+        if (pw < 80) {
+          const t = el('text', { x:cx, y:cy, 'text-anchor':'middle', fill:c.txt, 'font-size':7, 'font-weight':'bold', transform:`rotate(-90,${cx},${cy})` });
+          t.textContent = `${sp.code}·${sp.name}`;
+        } else if (ph < 50) {
+          const t = el('text', { x:cx, y:cy+3, 'text-anchor':'middle', fill:c.txt, 'font-size':7, 'font-weight':'bold' });
+          t.textContent = `${sp.code}·${sp.name} (${sp.sqft})`;
+        } else {
+          const t1 = el('text', { x:cx, y:cy-6, 'text-anchor':'middle', fill:c.txt, 'font-size':8.5, 'font-weight':'bold' });
+          t1.textContent = `${sp.code} · ${sp.name}`;
+          const t2 = el('text', { x:cx, y:cy+6, 'text-anchor':'middle', fill:c.mut, 'font-size':7.5 });
+          t2.textContent = `${sp.dims} · ${sp.sqft} SF`;
         }
-
-        // Room label
-        const cx = px + pw / 2;
-        const cy = py + ph / 2;
-        
-        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        label.setAttribute('x', cx); label.setAttribute('y', cy - 8);
-        label.setAttribute('text-anchor', 'middle');
-        label.setAttribute('fill', theme.text);
-        label.setAttribute('font-size', '10');
-        label.setAttribute('font-weight', 'bold');
-        label.textContent = `${sp.code} · ${sp.name}`;
-        svg.appendChild(label);
-
-        const dims = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        dims.setAttribute('x', cx); dims.setAttribute('y', cy + 5);
-        dims.setAttribute('text-anchor', 'middle');
-        dims.setAttribute('fill', theme.textMuted);
-        dims.setAttribute('font-size', '9');
-        dims.textContent = `${sp.dims} · ${sp.sqft} SF`;
-        svg.appendChild(dims);
       });
 
       // Bunker overlay
-      const bx = OX + 20 * S;
-      const by = OY + 44 * S;
-      const bw = 20 * S;
-      const bh = 20 * S;
+      const bx=OX+20*S, by=OY+34*S, bw=20*S, bh=20*S;
+      el('rect', { x:bx, y:by, width:bw, height:bh, fill:'rgba(244,63,94,0.06)', stroke:c.bunk, 'stroke-width':2, 'stroke-dasharray':'10,5' });
+      const bt = el('text', { x:bx+bw/2, y:by+bh/2+3, 'text-anchor':'middle', fill:c.bunk, 'font-size':9, 'font-weight':'bold' });
+      bt.textContent = 'B1 BUNKER 400 SF';
 
-      const bunkerRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      bunkerRect.setAttribute('x', bx); bunkerRect.setAttribute('y', by);
-      bunkerRect.setAttribute('width', bw); bunkerRect.setAttribute('height', bh);
-      bunkerRect.setAttribute('fill', 'rgba(244, 63, 94, 0.08)');
-      bunkerRect.setAttribute('stroke', theme.bunker);
-      bunkerRect.setAttribute('stroke-width', '2');
-      bunkerRect.setAttribute('stroke-dasharray', '10,5');
-      svg.appendChild(bunkerRect);
+      // Stair
+      el('rect', { x:OX+46*S, y:OY+34*S, width:4*S, height:6*S, fill:'rgba(244,63,94,0.15)', stroke:c.bunk, 'stroke-width':1.5 });
+      const st = el('text', { x:OX+48*S, y:OY+37.5*S, 'text-anchor':'middle', fill:c.bunk, 'font-size':6.5, 'font-weight':'bold' });
+      st.textContent = 'DN B1';
 
-      const bunkerLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      bunkerLabel.setAttribute('x', bx + bw/2); bunkerLabel.setAttribute('y', by + bh/2);
-      bunkerLabel.setAttribute('text-anchor', 'middle');
-      bunkerLabel.setAttribute('fill', theme.bunker);
-      bunkerLabel.setAttribute('font-size', '11');
-      bunkerLabel.setAttribute('font-weight', 'bold');
-      bunkerLabel.textContent = 'B1 BUNKER';
-      svg.appendChild(bunkerLabel);
-
-      // Solar arrays
-      const arrays = [
-        { x: 0, y: 0, w: 16, h: 20 },
-        { x: 16, y: 0, w: 24, h: 20 },
-        { x: 56, y: 0, w: 16, h: 14 }
-      ];
-      arrays.forEach(a => {
-        const px = OX + a.x * S;
-        const py = OY + a.y * S;
-        const pw = a.w * S;
-        const ph = a.h * S;
-
-        const solarRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        solarRect.setAttribute('x', px); solarRect.setAttribute('y', py);
-        solarRect.setAttribute('width', pw); solarRect.setAttribute('height', ph);
-        solarRect.setAttribute('fill', 'none');
-        solarRect.setAttribute('stroke', theme.solar);
-        solarRect.setAttribute('stroke-width', '1.5');
-        solarRect.setAttribute('stroke-dasharray', '6,3');
-        svg.appendChild(solarRect);
+      // Solar
+      [[0,0,16,18],[16,0,24,18],[54,0,14,14]].forEach(([ax,ay,aw,ah]) => {
+        el('rect', { x:OX+ax*S, y:OY+ay*S, width:aw*S, height:ah*S, fill:'none', stroke:c.sol, 'stroke-width':1.2, 'stroke-dasharray':'5,3' });
       });
 
       // Dimensions
-      const dim = (x1, y1, x2, y2, txt) => {
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', x1); line.setAttribute('y1', y1);
-        line.setAttribute('x2', x2); line.setAttribute('y2', y2);
-        line.setAttribute('stroke', theme.wall);
-        line.setAttribute('stroke-width', '1');
-        svg.appendChild(line);
-
-        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        label.setAttribute('x', (x1 + x2) / 2);
-        label.setAttribute('y', (y1 + y2) / 2 - 5);
-        label.setAttribute('text-anchor', 'middle');
-        label.setAttribute('fill', theme.text);
-        label.setAttribute('font-size', '10');
-        label.setAttribute('font-weight', 'bold');
-        label.textContent = txt;
-        svg.appendChild(label);
+      const dimH = (x1,x2,y,txt) => {
+        el('line', { x1:OX+x1*S, y1:y, x2:OX+x2*S, y2:y, stroke:c.wall, 'stroke-width':0.8 });
+        el('line', { x1:OX+x1*S-3, y1:y+3, x2:OX+x1*S+3, y2:y-3, stroke:c.wall, 'stroke-width':1.5 });
+        el('line', { x1:OX+x2*S-3, y1:y+3, x2:OX+x2*S+3, y2:y-3, stroke:c.wall, 'stroke-width':1.5 });
+        const t = el('text', { x:(OX+x1*S+OX+x2*S)/2, y:y-4, 'text-anchor':'middle', fill:c.txt, 'font-size':8, 'font-weight':'bold' });
+        t.textContent = txt;
+      };
+      const dimV = (y1,y2,x,txt) => {
+        el('line', { x1:x, y1:OY+y1*S, x2:x, y2:OY+y2*S, stroke:c.wall, 'stroke-width':0.8 });
+        el('line', { x1:x-3, y1:OY+y1*S+3, x2:x+3, y2:OY+y1*S-3, stroke:c.wall, 'stroke-width':1.5 });
+        el('line', { x1:x-3, y1:OY+y2*S+3, x2:x+3, y2:OY+y2*S-3, stroke:c.wall, 'stroke-width':1.5 });
+        const t = el('text', { x:x-5, y:(OY+y1*S+OY+y2*S)/2, 'text-anchor':'middle', fill:c.txt, 'font-size':8, 'font-weight':'bold', transform:`rotate(-90,${x-5},${(OY+y1*S+OY+y2*S)/2})` });
+        t.textContent = txt;
       };
 
-      dim(OX, OY - 20, OX + 72 * S, OY - 20, "72'-0\" OVERALL WIDTH");
-      dim(OX - 20, OY, OX - 20, OY + 64 * S, "64'-0\" DEPTH");
+      dimH(0,16,OY-14,"16'"); dimH(16,40,OY-14,"24'"); dimH(40,54,OY-14,"14'"); dimH(54,68,OY-14,"14'");
+      dimH(0,68,OY-30,"68'-0\" OVERALL");
+      dimV(0,52,OX-14,"52'-0\" DEPTH");
+      dimV(0,18,OX+68*S+14,"18'"); dimV(18,30,OX+68*S+14,"12'"); dimV(30,52,OX+68*S+14,"22'");
+
+      // Door swings
+      [[16,8,20],[10,18,16],[10,24,16],[40,6,18],[54,7,18],[46,35,18],[46,46,16]].forEach(([dx,dy,r]) => {
+        el('circle', { cx:OX+dx*S, cy:OY+dy*S, r:2, fill:c.acc });
+        el('path', { d:`M ${OX+dx*S} ${OY+dy*S} L ${OX+dx*S+r} ${OY+dy*S} A ${r} ${r} 0 0 1 ${OX+dx*S} ${OY+dy*S+r}`, fill:'none', stroke:c.inner, 'stroke-width':0.8, 'stroke-dasharray':'2,2' });
+      });
+
+      // North arrow
+      const nx=1020, ny=60;
+      el('circle', { cx:nx, cy:ny, r:18, fill:'none', stroke:c.wall, 'stroke-width':1.2 });
+      el('polygon', { points:`${nx},${ny-16} ${nx+5},${ny+6} ${nx},${ny+2} ${nx-5},${ny+6}`, fill:c.acc });
+      const nt = el('text', { x:nx, y:ny-22, 'text-anchor':'middle', fill:c.txt, 'font-size':9, 'font-weight':'bold' });
+      nt.textContent = 'N';
+
+      // Scale bar
+      el('rect', { x:900, y:700, width:S*10, height:5, fill:c.wall });
+      el('rect', { x:900+S*10, y:700, width:S*10, height:5, fill:'none', stroke:c.wall, 'stroke-width':1 });
+      const sb = el('text', { x:900+S*10, y:718, 'text-anchor':'middle', fill:c.mut, 'font-size':7 });
+      sb.textContent = "10'";
     }
 
-    function setTheme(theme) {
-      currentTheme = theme;
-      document.querySelectorAll('.btn').forEach(btn => btn.classList.remove('active'));
-      event.target.classList.add('active');
+    function setTheme(t, btn) {
+      theme = t;
+      document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
       render();
     }
 
     function exportSVG() {
-      const svgEl = document.getElementById('cad-svg');
-      const raw = new XMLSerializer().serializeToString(svgEl);
-      const blob = new Blob([raw], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
+      const raw = new XMLSerializer().serializeToString(document.getElementById('cad-svg'));
+      const blob = new Blob([raw], {type:'image/svg+xml'});
       const a = document.createElement('a');
-      a.href = url;
-      a.download = 'Sheet_A-101_Lakefront_Courtyard_Ranch.svg';
-      document.body.appendChild(a);
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Sheet_A-101_Courtyard_Ranch_1592SF.svg';
       a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      URL.revokeObjectURL(a.href);
     }
 
-    // Initial render
     render();
   </script>
 </body>
