@@ -171,7 +171,7 @@ const S = 11, OX = 80, OY = 60;
 const SPACES = [
   { id:'rm-101', code:'101', level:'L1', wing:'West Wing', name:'PRIMARY SUITE', dims:"16'-0\" × 18'-0\"", sqft:288, clg:"10'-0\" Flat", x:0, y:0, w:16, h:18,
     arch:'Lakefront-facing primary bedroom. Sliding glass door to private courtyard terrace. Sitting area with lake views.',
-    mep:'Zone 1A mini-split + 60" DC fan. Motorized blackout shades. Cat6A + USB-C.' },
+    mep:'Zone 1A mini-split + 60″ DC fan. Motorized blackout shades. Cat6A + USB-C.' },
   { id:'rm-102', code:'102', level:'L1', wing:'West Wing', name:'SPA BATH', dims:"10'-0\" × 12'-0\"", sqft:120, clg:"10'-0\" Flat", x:0, y:18, w:10, h:12,
     arch:'Freestanding soaking tub, curbless walk-in shower, floating dual vanity, private WC.',
     mep:'Radiant floor + ERV exhaust. 20A GFCI. Heated towel rails.' },
@@ -179,8 +179,8 @@ const SPACES = [
     arch:'Custom wardrobe system with island dresser. Acoustic buffer between bath and bedroom.',
     mep:'24V LED rail lighting. Dehumidifier circuit.' },
   { id:'rm-201', code:'201', level:'L1', wing:'North Wing', name:'GREAT ROOM', dims:"24'-0\" × 18'-0\"", sqft:432, clg:"14'-0\" Vaulted", x:16, y:0, w:24, h:18,
-    arch:'14' vaulted ceiling, exposed timber trusses. 18' pocketing glass wall to courtyard. Propane hearth.',
-    mep:'Zone 2 heat pump (2.5T). 72" DC fan. Direct-vent propane hearth.' },
+    arch:'14′ vaulted ceiling, exposed timber trusses. 18′ pocketing glass wall to courtyard. Propane hearth.',
+    mep:'Zone 2 heat pump (2.5T). 72″ DC fan. Direct-vent propane hearth.' },
   { id:'rm-202', code:'202', level:'L1', wing:'North Wing', name:'KITCHEN', dims:"14'-0\" × 12'-0\"", sqft:168, clg:"14'-0\" Vaulted", x:40, y:0, w:14, h:12,
     arch:'Waterfall island, 36" propane range, EnergyStar refrigeration. Pass-through to courtyard.',
     mep:'Wet wall. Make-up air damper. 240V for future induction.' },
@@ -206,7 +206,7 @@ const SPACES = [
 
 const BUNKER = [
   { id:'b-01', code:'B-01', level:'B1', wing:'Bunker', isBunker:true, name:'FEMA P-320 SAFE ROOM', dims:"20'-0\" × 20'-0\"", sqft:400, clg:"8'-0\" Concrete",
-    arch:'12" reinforced concrete. 250 mph tornado. 15-lb 2x4 @ 100 mph. CBRN filtration. 8-person capacity. Hatch egress.',
+    arch:'12″ reinforced concrete. 250 mph tornado. 15-lb 2x4 @ 100 mph. CBRN filtration. 8-person capacity. Hatch egress.',
     mep:'Solar + battery. 2,500-gal cistern. Air filtration w/ hand-crank. Escape hatch.' },
 ];
 
@@ -414,7 +414,7 @@ function render() {
   });
   // Stamp
   el('line', { x1:tx, y1:680, x2:tx+tw, y2:680, stroke:'var(--line-heavy)', 'stroke-width':1.5 }, gT);
-  [['PROJECT','LAKEFRONT COURTYARD RANCH'],['LOCATION','MECKLENBURG COUNTY, NC'],['SCALE','1/4" = 1'-0"'],['STATUS','CONCEPT / PERMIT PREP']].forEach(([k,v],i) => {
+  [['PROJECT','LAKEFRONT COURTYARD RANCH'],['LOCATION','MECKLENBURG COUNTY, NC'],['SCALE','1/4″ = 1′-0″'],['STATUS','CONCEPT / PERMIT PREP']].forEach(([k,v],i) => {
     const yy = 700+i*36;
     const tk = el('text', { x:tx+10, y:yy, fill:'var(--text-muted)', 'font-family':'JetBrains Mono', 'font-size':7 }, gT);
     tk.textContent = k;
