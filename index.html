@@ -501,19 +501,53 @@ function initPanZoom() {
 }
 
 function exportSVG() {
-  const svgEl = document.getElementById('cad-svg').cloneNode(true);
+  const svgEl = document.getElementById('cad-svg');
+  const clone = svgEl.cloneNode(true);
+  
+  // Get computed styles from the body
   const styles = getComputedStyle(document.body);
-  const bg = styles.getPropertyValue('--bg-sheet').trim();
-  const bgR = document.createElementNS('http://www.w3.org/2000/svg','rect');
-  bgR.setAttribute('width','1400'); bgR.setAttribute('height','900'); bgR.setAttribute('fill',bg);
-  svgEl.insertBefore(bgR, svgEl.firstChild);
-  let raw = new XMLSerializer().serializeToString(svgEl);
-  ['--bg-sheet','--line-heavy','--line-medium','--line-light','--line-grid','--line-grid-major','--text-main','--text-muted','--accent-primary','--accent-solar','--accent-bunker','--accent-mep'].forEach(v => {
-    raw = raw.replaceAll('var('+v+')', styles.getPropertyValue(v).trim());
-  });
-  const blob = new Blob([raw], {type:'image/svg+xml'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = 'Sheet_A-101_Courtyard_Ranch.svg'; a.click(); URL.revokeObjectURL(a.href);
+  
+  // Inline all CSS variables as literal values
+  const varMap = {
+    '--bg-sheet': styles.getPropertyValue('--bg-sheet').trim(),
+    '--line-heavy': styles.getPropertyValue('--line-heavy').trim(),
+    '--line-medium': styles.getPropertyValue('--line-medium').trim(),
+    '--line-light': styles.getPropertyValue('--line-light').trim(),
+    '--line-grid': styles.getPropertyValue('--line-grid').trim(),
+    '--line-grid-major': styles.getPropertyValue('--line-grid-major').trim(),
+    '--text-main': styles.getPropertyValue('--text-main').trim(),
+    '--text-muted': styles.getPropertyValue('--text-muted').trim(),
+    '--accent-primary': styles.getPropertyValue('--accent-primary').trim(),
+    '--accent-solar': styles.getPropertyValue('--accent-solar').trim(),
+    '--accent-bunker': styles.getPropertyValue('--accent-bunker').trim(),
+    '--accent-mep': styles.getPropertyValue('--accent-mep').trim(),
+  };
+  
+  // Replace all var() references with literal values
+  let raw = new XMLSerializer().serializeToString(clone);
+  for (const [varName, varValue] of Object.entries(varMap)) {
+    raw = raw.replaceAll('var(' + varName + ')', varValue);
+  }
+  
+  // Add background rect and proper SVG header
+  const bg = varMap['--bg-sheet'];
+  const bgRect = '<rect width="1400" height="900" fill="' + bg + '"/>';
+  raw = raw.replace('>', '>' + bgRect);
+  
+  // Ensure proper XML declaration
+  if (!raw.startsWith('<?xml')) {
+    raw = '<?xml version="1.0" encoding="UTF-8"?>\n' + raw;
+  }
+  
+  const blob = new Blob([raw], {type: 'image/svg+xml;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Sheet_A-101_Courtyard_Ranch.svg';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 document.addEventListener('DOMContentLoaded', () => { initPanZoom(); render(); renderInspector(); renderSchedule(); });
