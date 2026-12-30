@@ -501,44 +501,59 @@ function initPanZoom() {
 }
 
 function exportSVG() {
+  // Ensure SVG is rendered
   const svgEl = document.getElementById('cad-svg');
-  const clone = svgEl.cloneNode(true);
-  
-  // Get computed styles from the body
-  const styles = getComputedStyle(document.body);
-  
-  // Inline all CSS variables as literal values
-  const varMap = {
-    '--bg-sheet': styles.getPropertyValue('--bg-sheet').trim(),
-    '--line-heavy': styles.getPropertyValue('--line-heavy').trim(),
-    '--line-medium': styles.getPropertyValue('--line-medium').trim(),
-    '--line-light': styles.getPropertyValue('--line-light').trim(),
-    '--line-grid': styles.getPropertyValue('--line-grid').trim(),
-    '--line-grid-major': styles.getPropertyValue('--line-grid-major').trim(),
-    '--text-main': styles.getPropertyValue('--text-main').trim(),
-    '--text-muted': styles.getPropertyValue('--text-muted').trim(),
-    '--accent-primary': styles.getPropertyValue('--accent-primary').trim(),
-    '--accent-solar': styles.getPropertyValue('--accent-solar').trim(),
-    '--accent-bunker': styles.getPropertyValue('--accent-bunker').trim(),
-    '--accent-mep': styles.getPropertyValue('--accent-mep').trim(),
-  };
-  
-  // Replace all var() references with literal values
-  let raw = new XMLSerializer().serializeToString(clone);
-  for (const [varName, varValue] of Object.entries(varMap)) {
-    raw = raw.replaceAll('var(' + varName + ')', varValue);
+  if (!svgEl || svgEl.children.length === 0) {
+    alert('SVG not yet rendered. Please wait for the page to load.');
+    return;
   }
   
-  // Add background rect and proper SVG header
-  const bg = varMap['--bg-sheet'];
-  const bgRect = '<rect width="1400" height="900" fill="' + bg + '"/>';
-  raw = raw.replace('>', '>' + bgRect);
+  // Clone the SVG
+  const clone = svgEl.cloneNode(true);
   
-  // Ensure proper XML declaration
+  // Get computed styles
+  const styles = getComputedStyle(document.body);
+  
+  // Build variable map
+  const varMap = {};
+  const cssVars = [
+    '--bg-sheet', '--line-heavy', '--line-medium', '--line-light',
+    '--line-grid', '--line-grid-major', '--text-main', '--text-muted',
+    '--accent-primary', '--accent-solar', '--accent-bunker', '--accent-mep'
+  ];
+  
+  cssVars.forEach(v => {
+    varMap[v] = styles.getPropertyValue(v).trim();
+  });
+  
+  // Serialize to string
+  let raw = new XMLSerializer().serializeToString(clone);
+  
+  // Replace all var() with literal values
+  for (const [varName, varValue] of Object.entries(varMap)) {
+    // Handle both var(--name) and var( --name ) formats
+    raw = raw.replace(new RegExp('var\\(\\s*' + varName + '\\s*\\)', 'g'), varValue);
+  }
+  
+  // Add background rectangle at the start
+  const bg = varMap['--bg-sheet'] || '#082747';
+  const bgRect = '<rect width="1400" height="900" fill="' + bg + '"/>';
+  
+  // Insert background after the opening svg tag
+  const svgTagEnd = raw.indexOf('>');
+  raw = raw.slice(0, svgTagEnd + 1) + bgRect + raw.slice(svgTagEnd + 1);
+  
+  // Ensure proper XML declaration and SVG namespace
   if (!raw.startsWith('<?xml')) {
     raw = '<?xml version="1.0" encoding="UTF-8"?>\n' + raw;
   }
   
+  // Ensure xmlns is present
+  if (!raw.includes('xmlns="http://www.w3.org/2000/svg"')) {
+    raw = raw.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  }
+  
+  // Create and download
   const blob = new Blob([raw], {type: 'image/svg+xml;charset=utf-8'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
